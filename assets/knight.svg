@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 170" fill="none" stroke="#222" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <pattern id="shade" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(38)">
+      <path d="M0 0V4" stroke-width="2.2"/>
+    </pattern>
+  </defs>
+  <ellipse cx="74" cy="156" rx="63" ry="7" fill="url(#shade)" stroke="none"/>
+  <path d="M27 124C20 103 38 88 55 76q16-11 14-26c-6 13-19 15-30 18L27 79q-9 1-16-10l18-31 5-14 10-6L42 5q8 4 12 11C89 11 119 46 120 97l-10-4 3 14-9-4 1 14-7-3v10Z"/>
+  <path fill="url(#shade)" d="M54 16C89 11 119 46 120 97l-10-4 3 14-9-4 1 14-7-3C120 59 74 24 54 16Z"/>
+  <path d="M51 25l10-16q4 13-1 21M32 36l15-6-6 7-9 2ZM15 71l10-2 4 4m-8-11 4-4m11 6C65 44 51 35 60 36m-21 7-9 12" />
+  <path d="M66 36q41 20 22 74m-13-64q21 22 12 42M33 116q2-12 13-21m22-27C56 90 40 87 31 108" stroke-width="1.2"/>
+  <path fill="url(#shade)" d="M69 50C76 80 38 96 47 119l-17 4C28 92 70 83 69 50Z"/>
+  <path d="M26 124q-8 5 0 9h75q7-4 0-9zm2 9q-16 9-13 16h97q2-9-13-16M16 149q-8 3-3 8h102q4-6-4-8Z"/>
+  <path fill="url(#shade)" d="M71 133h28q15 7 13 16H85q0-9-14-16ZM26 126h72v3H26zM13 154h102v3H13z"/>
+  <path d="M36 135q-10 5-11 10m14-8-4 5" />
+</svg>
