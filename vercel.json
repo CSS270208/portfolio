@@ -9,6 +9,7 @@
   ],
   "routes": [
     { "src": "/", "dest": "/index.html" },
+    { "src": "/api/stats", "dest": "/api/stats.mjs" },
     { "handle": "filesystem" }
   ]
 }
