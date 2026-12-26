@@ -1,6 +1,8 @@
 const root = document.documentElement;
 const themeButtons = [...document.querySelectorAll('[data-theme-choice]')];
 const picker = document.querySelector('.palette-picker');
+const paletteToggle = picker.querySelector('.palette-toggle');
+const palettePanel = picker.querySelector('#palette-panel');
 const modeToggle = document.querySelector('.mode-toggle');
 const themeColor = document.querySelector('meta[name="theme-color"]');
 
@@ -11,6 +13,7 @@ function syncAppearance() {
   for (const button of themeButtons) {
     button.setAttribute('aria-pressed', String(button.dataset.themeChoice === root.dataset.theme));
   }
+  paletteToggle.title = 'Colour palettes · ' + root.dataset.theme;
   themeColor.content = getComputedStyle(root).getPropertyValue('--paper').trim();
 }
 
@@ -33,6 +36,7 @@ for (const button of themeButtons) {
     root.dataset.theme = button.dataset.themeChoice;
     syncAppearance();
     saveAppearance('portfolio-palette', root.dataset.theme);
+    if (!palettePanel.hidden) closePalette(true);
   });
 }
 
@@ -62,16 +66,31 @@ document.addEventListener('click', (event) => {
   if (!mobileNav.hidden && !event.target.closest('.site-header')) setMenu(false);
 });
 const desktop = window.matchMedia('(min-width: 801px)');
-function placePicker() {
-  if (desktop.matches) {
-    setMenu(false);
-    modeToggle.before(picker);
-  } else {
-    mobileNav.append(picker);
-  }
+function closePalette(restoreFocus = false) {
+  palettePanel.hidden = true;
+  paletteToggle.setAttribute('aria-expanded', 'false');
+  if (restoreFocus) paletteToggle.focus();
 }
-placePicker();
-desktop.addEventListener('change', placePicker);
+paletteToggle.addEventListener('click', () => {
+  if (!palettePanel.hidden) return closePalette();
+  setMenu(false);
+  closeSearch();
+  palettePanel.hidden = false;
+  paletteToggle.setAttribute('aria-expanded', 'true');
+  picker.querySelector('[aria-pressed="true"]').focus();
+});
+for (const event of ['pointerdown', 'focusin']) {
+  document.addEventListener(event, e => {
+    if (!palettePanel.hidden && !picker.contains(e.target)) closePalette();
+  });
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !palettePanel.hidden) closePalette(true);
+});
+desktop.addEventListener('change', () => {
+  setMenu(false);
+  closePalette();
+});
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const scrollLayers = [...document.querySelectorAll('[data-parallax]')];
@@ -210,11 +229,11 @@ for (const card of document.querySelectorAll('.project, .snapshot-item, .skill-c
     shineTimer = setTimeout(() => {
       card.style.removeProperty('--spot-x');
       card.style.removeProperty('--spot-y');
-    }, 550);
+    }, 300);
   };
   card.addEventListener('pointerleave', clearPointer);
   card.addEventListener('pointercancel', clearPointer);
-  card.addEventListener('pointermove', event => {
+  function followCardPointer(event) {
     if (reducedMotion.matches || event.pointerType !== 'mouse') return;
     const bounds = card.getBoundingClientRect();
     const x = (event.clientX - bounds.left) / bounds.width - .5;
@@ -230,7 +249,9 @@ for (const card of document.querySelectorAll('.project, .snapshot-item, .skill-c
       const distance = Math.hypot(event.clientX - (rect.left + rect.width / 2), event.clientY - (rect.top + rect.height / 2));
       element.style.setProperty('--highlight', Math.max(0, 1 - distance / 180).toFixed(2));
     }
-  });
+  }
+  card.addEventListener('pointerenter', followCardPointer);
+  card.addEventListener('pointermove', followCardPointer);
   reducedMotion.addEventListener('change', clearPointer);
 }
 
@@ -507,6 +528,7 @@ function closeSearch() {
 }
 
 function openSearch() {
+  closePalette();
   if (!searchDialog.hidden) return;
   setMenu(false);
   searchItems = collectSearchItems();

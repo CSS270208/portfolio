@@ -18,6 +18,8 @@
   const pitch = 1.25;
   let entrance = reduced.matches ? 1 : 0;
   let entranceStart;
+  const entranceDelay = 550;
+  const entranceDuration = 1500;
   const mask = document.createElement('canvas');
   mask.width = 200;
   mask.height = 280;
@@ -142,15 +144,14 @@
         rect(14,-35,15,16,ink,5);
         rect(15,-35,6,6,paper);
       }
-      rect(30,-20,11,6,pink);
-      rect(0,-24,5,6,pink);
+      rect(30,-18,10,6,pink);
+      rect(0,-23,5,5,pink);
       rect(0,-18,3,6,ink);
-      rect(2,-14,8,5,ink);
-      rect(9,-17,4,5,ink);
+      rect(2,-14,7,4,ink);
+      rect(8,-17,4,5,ink);
       ctx.restore();
     }
     ctx.restore();
-
   }
 
   function mascot(gaze, nod, blink, twitch) {
@@ -177,6 +178,7 @@
     rect(-2,15.8,1,1,ink);
     rect(.5,15.8,2,1,ink);
     ctx.restore();
+    drawScarf(-20,148,0);
     treat(t,lift,bite);
     const reach = 43;
     for (const side of [-1,1]) {
@@ -191,7 +193,8 @@
   function printFace(reverse, gaze, nod, blink) {
     const phase = clock%5.6;
     const twitch = paused ? 0 : Math.round(6*sin(PI*ramp(phase,1.2,1.8))*sin(phase*16))/6;
-    const key = reverse ? 'game' : [gaze,nod,blink,twitch,Math.floor((elapsed ?? 0)*30)].join('/');
+    const flutter = paused || !reverse ? 0 : Math.round(3*sin(clock*3))/20;
+    const key = [dark,reverse,gaze,nod,blink,twitch,scarf?.dataset.scarf,flutter,Math.floor((elapsed ?? 0)*30)].join('/');
     if (key === previousMask) return;
     previousMask = key;
     redrawFace = true;
@@ -207,8 +210,39 @@
     rect(-14,-25,28,18,ink,3);
     rect(-10,-21,20,2,paper);
     if (reverse) {
-      rect(-110,224,220,80,paper,10);
-      rect(-110,224,220,12,paper);
+      label('CSS.',-79,44,'bold italic 30px "Instrument Serif", serif');
+      label('27',88,42,'bold 20px monospace');
+      ctx.save();
+      ctx.translate(0,190);
+      ctx.scale(1.14,1);
+      ctx.translate(0,-190);
+      rect(-29,144,58,42,paper,18);
+      rect(-38,173,30,13,paper,6);
+      rect(8,173,30,13,paper,6);
+      bunnyHead(0,145,gaze,nod,blink,twitch);
+      drawScarf(0,150,flutter);
+      ctx.restore();
+      rect(-110,190,220,114,paper,10);
+      rect(-110,190,220,12,paper);
+      label('Bunny wardrobe',0,224,'bold 29px "Instrument Serif", serif',ink);
+      choices.forEach((choice,index) => {
+        const x = -75+index*50;
+        if (choice===scarf) {
+          rect(x-20,238,40,50,ink,7);
+          rect(x-18,240,36,46,paper,5);
+        }
+        if (index===3) {
+          for (let i=0;i<5;i++) {
+            rect(x-10+i*4,253+i*4,4,4,ink);
+            rect(x+6-i*4,253+i*4,4,4,ink);
+          }
+        } else {
+          const cloth = ['#ff0','#0ff','#0f0'][index];
+          rect(x-12,250,24,8,cloth,3);
+          rect(x-11,258,8,18,cloth);
+          rect(x-11,270,8,2,paper);
+        }
+      });
     } else {
       label('CSS.',-79,44,'bold italic 30px "Instrument Serif", serif');
       label('DEV',51,42,'bold 17px monospace');
@@ -237,7 +271,13 @@
       const coverage = dot.spacing > pitch ? .86 : 1;
       dot.size = dot.spacing*coverage*Math.sqrt((1-.988*green/255)*pixels[i+3]/255);
       const blue = pixels[i+2];
-      if (blue-green>80) dot.color = red>80 ? 3 : 2;
+      if (green>180 && red<80) {
+        dot.color = blue>120 ? 5 : 6;
+        dot.size = dot.spacing*coverage;
+      } else if (red>200 && green>200 && blue<80) {
+        dot.color = reverse && dot.y>230 ? 7 : 4;
+        dot.size = dot.spacing*coverage;
+      } else if (blue-green>80) dot.color = red>80 ? 3 : 2;
       else dot.color = red-green>80 ? 1 : 0;
     });
   }
@@ -292,203 +332,37 @@
     }
   }
 
-  const controls = document.querySelector('.run-controls');
-  const runToggle = controls.querySelector('.run-toggle');
-  const runStatus = document.querySelector('.run-status');
-  const recordKey = 'portfolio-carrot-run-best';
-  let high = 0;
-  function loadHigh() {
-    try {
-      const value = Number(localStorage.getItem(recordKey));
-      if (Number.isSafeInteger(value)) high = Math.max(high,value);
-    } catch { /* Storage can be disabled in private browsing. */ }
-  }
-  let runState = 'ready', score, distance, jumpTime, obstacles, flash;
-  const playerX = -62;
-  const floor = 205;
-  const airTime = .82;
-  function jumpHeight() {
-    const phase = jumpTime/airTime;
-    return 4*82*phase*(1-phase);
-  }
-  function resetRun() {
-    loadHigh();
-    score = distance = jumpTime = flash = 0;
-    obstacles = [{x:84, carrots:[0], spikes:1}];
-  }
-  function setRunState(state) {
-    runState = state;
-    const labels = {ready:'Start',running:'Pause',paused:'Resume',over:'Retry'};
-    runToggle.textContent = labels[state];
-    button.setAttribute('aria-label','Carrot Run. '+(state==='running'?'Jump':labels[state]));
-    runStatus.textContent = (state==='over'?'Game over. ':'')+'Score '+score+'. High score '+high+'.';
+  const controls = document.querySelector('.wardrobe');
+  const choices = [...controls.querySelectorAll('[data-scarf]')];
+  let scarf = null;
+  const fabric = choices.slice(0,3).map(choice => getComputedStyle(choice).getPropertyValue('--scarf'));
+  function chooseScarf(choice) {
+    scarf = choice;
+    colors[4] = fabric[choices.indexOf(choice)];
+    for (const item of choices) item.setAttribute('aria-pressed',String(item===choice));
     requestDraw();
   }
-  function playRun() {
-    if (runState==='running') {
-      if (!jumpTime) jumpTime = .001;
-    } else {
-      if (runState==='over') resetRun();
-      setRunState('running');
-    }
-  }
-  runToggle.onclick = () => {
-    if (runState==='running') setRunState('paused');
-    else playRun();
-    button.focus({preventScroll:true});
-  };
-  controls.querySelector('.run-exit').onclick = () => {
-    flip();
-    button.focus({preventScroll:true});
-  };
+  for (const choice of choices) choice.onclick = () => chooseScarf(choice);
+  controls.querySelector('.wardrobe-exit').onclick = flip;
+  document.querySelector('.wardrobe-open').onclick = flip;
   button.closest('.hero-art').addEventListener('keydown',e => {
-    if (back && e.key==='Escape') {
-      flip();
-      button.focus({preventScroll:true});
-    }
+    if (back && e.key==='Escape') flip();
   });
 
-  function advanceRun(dt) {
-    const travel = Math.min(185,112+distance*.024)*dt;
-    distance += travel;
-    if (jumpTime) {
-      jumpTime += dt;
-      if (jumpTime>=airTime) jumpTime = 0;
-    }
-    flash = Math.max(0,flash-dt);
-    const lift = jumpHeight();
-    for (const obstacle of obstacles) {
-      obstacle.x -= travel;
-      const gap = abs(obstacle.x-playerX);
-      for (let i=obstacle.carrots.length-1;i>=0;i--) {
-        const offset = obstacle.carrots[i];
-        if (lift<=55 || abs(obstacle.x+offset-playerX)>=22) continue;
-        obstacle.carrots.splice(i,1);
-        flash = .42;
-        score++;
-        if (score>high) {
-          loadHigh();
-          high = Math.max(score,high);
-          try { localStorage.setItem(recordKey,String(high)); } catch { /* In-memory best. */ }
-        }
-        runStatus.textContent = 'Score '+score+'. High score '+high+'.';
-      }
-      if (gap < (obstacle.spikes===2 ? 22 : 14) && lift<18) {
-        setRunState('over');
-        return;
-      }
-    }
-    const lastObstacle = obstacles[obstacles.length-1];
-    if (lastObstacle.x<0) {
-      // Even at peak speed, leave enough room to land before the next jump.
-      const double = distance>600 && Math.random()<.45;
-      obstacles.push({
-        x:lastObstacle.x+202+Math.random()*58,
-        carrots:double || Math.random()<.3 ? [-17,17] : [0],
-        spikes:double ? 2 : 1
-      });
-    }
-    if (obstacles[0].x < -135) obstacles.shift();
-  }
-
-  // Use the badge's pixel mask for both portraits and running frames.
-  function drawRunner() {
-    const phase = distance*.16;
-    const jumping = jumpTime>0;
-    const stride = jumping ? -1 : sin(phase);
-    const bounce = jumping ? 0 : abs(stride)*3;
-    const jump = jumpTime/airTime;
-    const y = floor-jumpHeight();
-    const earTilt = jumping ? .9*cos(PI*jump) : stride*.38;
-    ctx.setTransform(.2,0,0,.2,10,20);
-    ctx.clearRect(-50,-100,100,110);
-    bunnyHead(0,0,.55,jumping ? .7-jump : 0,false,earTilt);
-    const pixels = ctx.getImageData(0,0,20,21).data;
-    view.save();
-    view.translate(playerX,y-bounce);
-    view.rotate(jumping ? (jump-.5)*.32 : .06);
-    view.fillStyle = colors[0];
-    view.fillRect(-10,-17,20,13);
-    view.fillRect(-16,-12,7,7);
-    view.fillRect(-10+stride*6,-6,10,6);
-    view.fillRect(2-stride*6,-6,10,6);
-    view.fillRect(9+stride*2,-16,6,6);
-    for (let i=0;i<pixels.length;i+=4) {
-      if (pixels[i+3]<100 || pixels[i]<110) continue;
-      view.fillStyle = pixels[i+1]<110 ? colors[3] : colors[0];
-      view.fillRect((i/4%20)*2-20,Math.floor(i/80)*2-53,2,2);
-    }
-    view.restore();
-  }
-  const carrot = ['   gg g','    gg ','  ooogg',' ooooo ',' oo o  ','ooo    ','o      '];
-  function sprite(rows,x,y,unit) {
-    const palette = {'#':colors[0],p:colors[3],o:colors[1],g:colors[2],'.':colors[4]};
-    rows.forEach((row,j) => {
-      for (let i=0;i<row.length;i++) {
-        if (row[i]===' ') continue;
-        view.fillStyle = palette[row[i]];
-        view.fillRect(x+i*unit,y+j*unit,unit-.35,unit-.35);
-      }
-    });
-  }
-  function runLabel(text,x,y,size,color=colors[0]) {
-    view.fillStyle = color;
-    view.textAlign = 'center';
-    view.font = 'bold '+size+'px monospace';
-    view.fillText(text,x,y,196);
-  }
-  function drawRun() {
-    const [accent,,,,paperColor] = colors;
-    view.save();
-    view.beginPath();
-    view.rect(-110,26,220,274);
-    view.clip();
-    view.fillStyle = paperColor;
-    view.fillRect(-110,28,220,196);
-    runLabel('CARROT RUN',0,49,19);
-    view.fillStyle = accent;
-    if (!reduced.matches && runState==='running') {
-      view.globalAlpha = .18;
-      for (let i=0;i<3;i++) {
-        const x = 130-((distance*.19+i*102)%306);
-        const y = 65+i*33;
-        view.fillRect(x,y,36,5);
-        view.fillRect(x+6,y-5,24,5);
-        view.fillRect(x+12,y-10,9,5);
-      }
-      view.globalAlpha = 1;
-    }
-    view.fillRect(-110,floor,220,3);
-    for (let i=0;i<17;i++) {
-      view.fillRect(-110+(i*14-distance%14),floor+7,7,3);
-    }
-    for (const obstacle of obstacles) {
-      if (runState==='running') {
-        for (const offset of obstacle.carrots) sprite(carrot,obstacle.x+offset-14,95,4);
-      }
-      view.fillStyle = accent;
-      for (let i=0;i<obstacle.spikes;i++) {
-        const center = obstacle.x+(i-(obstacle.spikes-1)/2)*20;
-        for (let row=0;row<5;row++) {
-          view.fillRect(center-2-row*2,floor-20+row*4,4+row*4,4);
-        }
-      }
-    }
-    drawRunner();
-    if (flash>0 && runState==='running') runLabel('+1',playerX+28,65+flash*35,16);
-    if (runState!=='running') {
-      const prompt = {ready:'Tap to start',paused:'Tap to resume',over:'Tap to retry'};
-      view.fillStyle = accent;
-      view.fillRect(-96,63,192,63);
-      runLabel(runState==='over'?'GAME OVER':runState==='paused'?'PAUSED':'JUMP THE SPIKES',0,88,17,paperColor);
-      runLabel(prompt[runState],0,113,17,paperColor);
-      sprite(carrot,18,137,4);
-    }
-    runLabel('SCORE',-54,248,15);
-    runLabel('BEST',54,248,15);
-    runLabel(String(score),-54,283,30);
-    runLabel(String(high),54,283,30);
-    view.restore();
+  function drawScarf(x,y,flutter) {
+    if (!scarf || scarf.dataset.scarf==='none') return;
+    const cloth = '#ff0';
+    ctx.save();
+    ctx.translate(x,y);
+    rect(-30,-5,60,12,cloth,5);
+    rect(-20,5,40,6,cloth,3);
+    ctx.translate(-23,3);
+    ctx.rotate(.35+flutter);
+    rect(-7,0,14,27,cloth,3);
+    rect(-7,18,14,4,paper);
+    rect(-7,27,5,5,cloth);
+    rect(2,27,5,5,cloth);
+    ctx.restore();
   }
 
   function requestDraw() {
@@ -498,11 +372,17 @@
     frame = 0;
     if (!visible) return;
     const dt = Math.min(.035,(time-last)/1000);
+    if (colourUntil > time) {
+      colors[0] = getComputedStyle(document.documentElement).getPropertyValue('--accent');
+      redrawFace = true;
+    }
     last = time;
     if (entrance < 1) {
       // Keep the reveal on time even when the first frames are slow.
       entranceStart ??= time;
-      entrance = paused || drag || back ? 1 : Math.min(1,(time-entranceStart)/950);
+      const revealTime = time - entranceStart - entranceDelay;
+      entrance = paused || drag || back || elapsed !== null
+        ? 1 : Math.max(0, Math.min(1, revealTime / entranceDuration));
       redrawFace = true;
     }
     if (!paused) clock += dt;
@@ -515,7 +395,7 @@
       swing *= reduced.matches ? 0 : Math.exp(-12*dt);
       if (abs(swing)<.001) swing = 0;
       resting = swing === 0;
-      if (runState === 'running') advanceRun(dt);
+
     } else if (!drag && !resting) {
       // A damped pendulum after release, with a much lighter idle sway.
       const breeze = paused ? 0 : .046*sin(clock*1.84)+.014*sin(clock*2.73);
@@ -561,7 +441,7 @@
     const dx = cursorX-pivot, dy = cursorY-top;
     const px = (dx*cos(swing)+dy*sin(swing))/squeeze;
     const py = dy*cos(swing)-dx*sin(swing);
-    const target = reduced.matches || back ? null : pointer || aim;
+    const target = reduced.matches ? null : pointer || aim;
     const clamp = value => Math.max(-1,Math.min(1,value));
     const horizontal = target ? clamp((target.x-pivot+12)/145) : 0;
     const vertical = target ? clamp((target.y-top-125)/110) : 0;
@@ -587,11 +467,11 @@
     }
     view.imageSmoothingQuality = 'high';
     view.drawImage(face,-156,-76,312,412);
-    if (twist>PI/2) drawRun();
-    if (runState==='running' || elapsed !== null || (!back && !paused) ||
+    if (time < colourUntil || elapsed !== null || !paused ||
         twist!==goal || (!drag && !resting) || settling) requestDraw();
   }
 
+  let colourUntil = 0;
   function refresh() {
     const ratio = Math.max(2,Math.min(3,devicePixelRatio));
     canvas.width = Math.round(canvas.clientWidth*ratio);
@@ -601,7 +481,7 @@
     const style = getComputedStyle(document.documentElement);
     dark = document.documentElement.dataset.mode === 'dark';
     redrawFace = true;
-    colors = [style.getPropertyValue('--accent'), '#ff851b', dark ? '#35652e' : '#b4e76a', dark ? '#ffae87' : '#ffb3a2', style.getPropertyValue('--paper')];
+    colors = [style.getPropertyValue('--accent'), '#ff851b', dark ? '#35652e' : '#b4e76a', dark ? '#ffae87' : '#ffb3a2', scarf ? fabric[choices.indexOf(scarf)] : '', fabric[1], fabric[2], fabric[0]];
     requestDraw();
   }
   function pause(value) {
@@ -617,7 +497,7 @@
   }
   const hero = button.closest('.hero');
   hero.addEventListener('pointermove', e => {
-    if (back || e.pointerType !== 'mouse' || reduced.matches) return;
+    if (e.pointerType !== 'mouse' || reduced.matches) return;
     aim = point(e);
     requestDraw();
   });
@@ -675,8 +555,15 @@
   };
   button.onclick = e => {
     if (back) {
-      playRun();
-      return;
+      if (e.detail) {
+        const pos = point(e);
+        const index = Math.round((pos.x+75)/50);
+        if (pos.y>suspension+232 && pos.y<suspension+296 && choices[index]) {
+          chooseScarf(choices[index]);
+          return;
+        }
+      }
+      return flip();
     }
     if (e.detail && moved) return;
     if (e.detail && pressedAction) {
@@ -689,30 +576,23 @@
     elapsed = pointer = drag = null;
     back = !back;
     button.style.cursor = '';
-    button.classList.toggle('is-game',back);
     document.querySelector('#badge-help').hidden = toggle.hidden = back;
     controls.hidden = !back;
-    button.setAttribute('aria-describedby',back?'run-help':'badge-help');
     if (back) {
-      aim = null;
-      resetRun();
-      setRunState('ready');
+      if (!scarf) chooseScarf(choices[0]);
+      button.removeAttribute('aria-describedby');
+      button.setAttribute('aria-label','Bunny wardrobe. Flip back to developer ID');
     } else {
-      if (runState==='running') setRunState('paused');
-      button.setAttribute('aria-label','Chandra Shekhar Singhal, developer at IIIT Nagpur. Flip to Carrot Run');
+      button.setAttribute('aria-describedby','badge-help');
+      button.setAttribute('aria-label','Chandra Shekhar Singhal, developer at IIIT Nagpur. Flip to bunny wardrobe');
     }
+    button.focus({preventScroll:true});
     resting = false;
     if (!reduced.matches) velocity = -.75;
     requestDraw();
   }
   button.onkeydown = e => {
-    if (back) {
-      if (['ArrowUp',' ','Enter'].includes(e.key)) {
-        e.preventDefault();
-        if (!e.repeat) playRun();
-      }
-      return;
-    }
+    if (back) return;
     if (e.key!=='ArrowLeft' && e.key!=='ArrowRight') return;
     e.preventDefault();
     resting = false;
@@ -723,20 +603,19 @@
   reduced.onchange = () => pause(reduced.matches);
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
-    if (!visible && runState==='running') setRunState('paused');
     requestDraw();
   }).observe(canvas);
   new ResizeObserver(refresh).observe(canvas);
-  new MutationObserver(refresh).observe(document.documentElement,
+  new MutationObserver(() => {
+    colourUntil = reduced.matches ? 0 : performance.now()+550;
+    refresh();
+  }).observe(document.documentElement,
     {attributes:true,attributeFilter:['data-theme','data-mode']});
   document.fonts.ready.then(() => {
     previousMask = '';
     requestDraw();
   });
-  document.addEventListener('visibilitychange',() => {
-    if (document.hidden && runState==='running') setRunState('paused');
-    requestDraw();
-  });
+  document.addEventListener('visibilitychange',requestDraw);
   pause(paused);
   refresh();
 })();

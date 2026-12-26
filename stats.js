@@ -2,6 +2,7 @@
   const button = document.querySelector('.sync-button');
   const status = document.querySelector('#sync-status');
   const platforms = { leetcode: 'LeetCode', codechef: 'CodeChef', codeforces: 'Codeforces', geeksforgeeks: 'GeeksforGeeks', hackerrank: 'HackerRank', code360: 'Code360' };
+  const extraSolved = 80;
   const profiles = { ...profileSnapshot };
   const storageKey = 'portfolio-coding-stats-v3';
   const localFile = location.protocol === 'file:';
@@ -74,7 +75,7 @@
   function render(replay = false) {
     const { leetcode, codechef } = profiles;
     const values = {
-      total: Object.keys(platforms).reduce((sum, key) => sum + profiles[key].solved, 0),
+      total: Object.keys(platforms).reduce((sum, key) => sum + profiles[key].solved, extraSolved),
       'total.contests': leetcode.contests + codechef.contests,
       'leetcode.detail': [leetcode.badge, 'Top ' + leetcode.top + '%'].filter(Boolean).join(' · '),
       'leetcode.easy': leetcode.breakdown.easy,

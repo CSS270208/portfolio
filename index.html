@@ -1,17 +1,17 @@
 <!doctype html>
-<html lang="en" data-theme="moss">
+<html lang="en" data-theme="blue" data-mode="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Chandra Shekhar Singhal — Computer Science and Engineering undergraduate specializing in Human–Computer Interaction and Gaming Technology at IIIT Nagpur, competitive programmer, and software development enthusiast.">
-  <meta name="theme-color" content="#f7f5ed">
+  <meta name="theme-color" content="#f4f5ef">
   <title>Chandra Shekhar Singhal — Portfolio</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <script>
     // Apply a returning visitor’s colors before the first paint.
     try {
       const palette = localStorage.getItem('portfolio-palette');
-      if (['moss', 'clay', 'blue'].includes(palette)) document.documentElement.dataset.theme = palette;
+      if (['moss', 'clay', 'blue', 'violet', 'rose', 'teal', 'amber', 'orchard', 'lagoon', 'confetti', 'neon', 'lime', 'cyan', 'pink'].includes(palette)) document.documentElement.dataset.theme = palette;
       if (localStorage.getItem('portfolio-mode') === 'dark') document.documentElement.dataset.mode = 'dark';
     } catch { /* Storage is optional. */ }
   </script>
@@ -42,12 +42,34 @@
             <div id="suggestions" role="listbox" aria-label="Suggestions"></div>
           </div>
         </div>
-        <div class="palette-picker" role="group" aria-label="Choose a color palette">
-          <span class="palette-label">Palette</span>
-          <div class="swatches">
-            <button type="button" data-theme-choice="moss" class="swatch moss" aria-label="Moss palette" aria-pressed="true" title="Moss"></button>
-            <button type="button" data-theme-choice="clay" class="swatch clay" aria-label="Clay palette" aria-pressed="false" title="Clay"></button>
-            <button type="button" data-theme-choice="blue" class="swatch blue" aria-label="Blue palette" aria-pressed="false" title="Blue"></button>
+        <div class="palette-picker">
+          <button type="button" class="palette-toggle" aria-label="Colour palettes" aria-expanded="false" aria-controls="palette-panel">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <path d="M12 2a10 10 0 1 0 0 20c3 0 3-2 2-4s0-4 2-4h3c5 0 3-12-7-12Z"/>
+              <g fill="currentColor" stroke="none"><circle cx="6.5" cy="12" r="1.4"/><circle cx="9" cy="7.5" r="1.4"/><circle cx="14" cy="6.5" r="1.4"/><circle cx="18" cy="9.5" r="1.4"/></g>
+            </svg>
+          </button>
+          <div id="palette-panel" hidden>
+            <p>Single colour</p>
+            <div class="swatches">
+              <button type="button" data-theme-choice="blue" class="swatch blue" aria-label="Blue palette" aria-pressed="true" title="Blue">Blue</button>
+              <button type="button" data-theme-choice="moss" class="swatch moss" aria-label="Moss palette" aria-pressed="false" title="Moss">Moss</button>
+              <button type="button" data-theme-choice="clay" class="swatch clay" aria-label="Clay palette" aria-pressed="false" title="Clay">Clay</button>
+              <button type="button" data-theme-choice="violet" class="swatch violet" aria-label="Violet palette" aria-pressed="false" title="Violet">Violet</button>
+              <button type="button" data-theme-choice="rose" class="swatch rose" aria-label="Rose palette" aria-pressed="false" title="Rose">Rose</button>
+              <button type="button" data-theme-choice="teal" class="swatch teal" aria-label="Teal palette" aria-pressed="false" title="Teal">Teal</button>
+              <button type="button" data-theme-choice="amber" class="swatch amber" aria-label="Amber palette" aria-pressed="false" title="Amber">Amber</button>
+              <button type="button" data-theme-choice="lime" class="swatch lime" aria-label="Neon Lime palette" aria-pressed="false" title="Neon Lime">Neon Lime</button>
+              <button type="button" data-theme-choice="cyan" class="swatch cyan" aria-label="Neon Cyan palette" aria-pressed="false" title="Neon Cyan">Neon Cyan</button>
+              <button type="button" data-theme-choice="pink" class="swatch pink" aria-label="Neon Pink palette" aria-pressed="false" title="Neon Pink">Neon Pink</button>
+            </div>
+            <p>Multicolour</p>
+            <div class="swatches">
+              <button type="button" data-theme-choice="orchard" class="swatch orchard" aria-label="Orchard palette" aria-pressed="false" title="Orchard">Orchard</button>
+              <button type="button" data-theme-choice="lagoon" class="swatch lagoon" aria-label="Lagoon palette" aria-pressed="false" title="Lagoon">Lagoon</button>
+              <button type="button" data-theme-choice="confetti" class="swatch confetti" aria-label="Confetti palette" aria-pressed="false" title="Confetti">Confetti</button>
+              <button type="button" data-theme-choice="neon" class="swatch neon" aria-label="Neon palette" aria-pressed="false" title="Neon">Neon</button>
+            </div>
           </div>
         </div>
         <button type="button" class="mode-toggle" aria-label="Dark mode" aria-pressed="false" title="Switch to dark mode">
@@ -83,16 +105,17 @@
         </div>
       </div>
       <div class="hero-art">
-        <button class="badge" type="button" aria-label="Chandra Shekhar Singhal, developer at IIIT Nagpur. Flip to Carrot Run" aria-describedby="badge-help">
+        <button class="badge" type="button" aria-label="Chandra Shekhar Singhal, developer at IIIT Nagpur. Flip to bunny wardrobe" aria-describedby="badge-help">
           <canvas aria-hidden="true"></canvas>
         </button>
-        <span id="badge-help"><button type="button" class="badge-action">Feed carrot</button> · Drag to swing · Tap to flip<span class="sr-only">. Use left and right arrows to swing and Enter to flip.</span></span>
-        <div class="run-controls" hidden>
-          <button type="button" class="run-toggle">Start</button>
-          <button type="button" class="run-exit">Flip back</button>
+        <span id="badge-help"><button type="button" class="badge-action">Feed carrot</button> · Drag to swing · <button class="badge-action wardrobe-open" type="button">Wardrobe</button><span class="sr-only">. Use left and right arrows to swing and Enter to flip.</span></span>
+        <div class="wardrobe" hidden role="group" aria-label="Bunny wardrobe">
+          <button type="button" data-scarf="red" aria-label="Red scarf" aria-pressed="true"></button>
+          <button type="button" data-scarf="teal" aria-label="Teal scarf" aria-pressed="false"></button>
+          <button type="button" data-scarf="gold" aria-label="Gold scarf" aria-pressed="false"></button>
+          <button type="button" data-scarf="none" aria-label="No scarf" aria-pressed="false">×</button>
+          <button type="button" class="wardrobe-exit">Flip back</button>
         </div>
-        <span class="sr-only" id="run-help">Tap the badge or press Space to jump. Collect carrots and avoid spikes. Press Escape to flip back.</span>
-        <span class="sr-only run-status" role="status"></span>
         <button class="motion-switch" type="button" aria-label="Pause motion">Ⅱ</button>
       </div>
     </section>
@@ -117,7 +140,7 @@
               <div class="total-hero">
                 <div class="total-metric">
                   <span class="snapshot-value" data-stat="total">—</span>
-                  <span class="total-caption">Across 6 coding platforms</span>
+                  <span class="total-caption">6 platforms + 80 extra problems</span>
                 </div>
                 <img class="milestone-art" src="assets/notes.svg" alt="" data-parallax="0.025">
               </div>
@@ -135,7 +158,7 @@
                   <div><dt>HackerRank*</dt><dd data-stat="hackerrank.solved">—</dd></div>
                   <div><dt>Code360</dt><dd data-stat="code360.solved">—</dd></div>
                 </dl>
-                <p class="total-source">*HackerRank badge challenge counts.</p>
+                <p class="total-source">Includes 80 extra problems. *HackerRank badge challenge counts.</p>
               </div>
               <button class="flip-toggle" type="button" aria-label="Return to total problems solved">Back to overview <span aria-hidden="true">↻</span></button>
             </div>
