@@ -4,6 +4,7 @@ const picker = document.querySelector('.palette-picker');
 const paletteToggle = picker.querySelector('.palette-toggle');
 const palettePanel = picker.querySelector('#palette-panel');
 const modeToggle = document.querySelector('.mode-toggle');
+const resetPalette = picker.querySelector('.palette-reset');
 const themeColor = document.querySelector('meta[name="theme-color"]');
 
 function syncAppearance() {
@@ -15,6 +16,7 @@ function syncAppearance() {
   }
   paletteToggle.title = 'Colour palettes · ' + root.dataset.theme;
   themeColor.content = getComputedStyle(root).getPropertyValue('--paper').trim();
+  resetPalette.disabled = root.dataset.theme === 'blue' && !dark;
 }
 
 function saveAppearance(key, value) {
@@ -26,6 +28,14 @@ function saveAppearance(key, value) {
 }
 
 syncAppearance();
+resetPalette.addEventListener('click', () => {
+  root.dataset.theme = 'blue';
+  root.dataset.mode = 'light';
+  saveAppearance('portfolio-palette', root.dataset.theme);
+  saveAppearance('portfolio-mode', root.dataset.mode);
+  syncAppearance();
+  closePalette(true);
+});
 modeToggle.addEventListener('click', () => {
   root.dataset.mode = root.dataset.mode === 'dark' ? 'light' : 'dark';
   syncAppearance();
@@ -77,7 +87,7 @@ paletteToggle.addEventListener('click', () => {
   closeSearch();
   palettePanel.hidden = false;
   paletteToggle.setAttribute('aria-expanded', 'true');
-  picker.querySelector('[aria-pressed="true"]').focus();
+  picker.querySelector('[aria-pressed="true"]').focus({preventScroll: true});
 });
 for (const event of ['pointerdown', 'focusin']) {
   document.addEventListener(event, e => {
@@ -453,6 +463,7 @@ function collectSearchItems() {
     document.querySelector('.sync-button').click();
   });
   add(root.dataset.mode === 'dark' ? 'Use light mode' : 'Use dark mode', 'Theme', 'toggle dark light theme appearance', () => modeToggle.click());
+  add('Reset to default', 'Theme', 'blue light colour palette appearance', () => resetPalette.click());
   for (const swatch of themeButtons) {
     add(swatch.getAttribute('aria-label'), 'Theme', 'color colour theme appearance', () => swatch.click());
   }
