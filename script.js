@@ -7,6 +7,15 @@ const modeToggle = document.querySelector('.mode-toggle');
 const resetPalette = picker.querySelector('.palette-reset');
 const themeColor = document.querySelector('meta[name="theme-color"]');
 
+function syncThemeColor() {
+  themeColor.content = getComputedStyle(root).getPropertyValue('--paper').trim();
+}
+
+// The initial computed colour can still be the previous palette during a transition.
+root.addEventListener('transitionend', event => {
+  if (event.target === root && event.propertyName === '--paper') syncThemeColor();
+});
+
 function syncAppearance() {
   const dark = root.dataset.mode === 'dark';
   modeToggle.setAttribute('aria-pressed', String(dark));
@@ -15,7 +24,7 @@ function syncAppearance() {
     button.setAttribute('aria-pressed', String(button.dataset.themeChoice === root.dataset.theme));
   }
   paletteToggle.title = 'Colour palettes · ' + root.dataset.theme;
-  themeColor.content = getComputedStyle(root).getPropertyValue('--paper').trim();
+  syncThemeColor();
   resetPalette.disabled = root.dataset.theme === 'blue' && !dark;
 }
 
@@ -28,6 +37,14 @@ function saveAppearance(key, value) {
 }
 
 syncAppearance();
+// Sticky header controls can scroll to their original position when focused.
+for (const control of [paletteToggle, modeToggle, resetPalette, ...themeButtons]) {
+  control.addEventListener('pointerdown', event => {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    control.focus({ preventScroll: true });
+  });
+}
 resetPalette.addEventListener('click', () => {
   root.dataset.theme = 'blue';
   root.dataset.mode = 'light';
@@ -79,7 +96,7 @@ const desktop = window.matchMedia('(min-width: 801px)');
 function closePalette(restoreFocus = false) {
   palettePanel.hidden = true;
   paletteToggle.setAttribute('aria-expanded', 'false');
-  if (restoreFocus) paletteToggle.focus();
+  if (restoreFocus) paletteToggle.focus({ preventScroll: true });
 }
 paletteToggle.addEventListener('click', () => {
   if (!palettePanel.hidden) return closePalette();
@@ -371,7 +388,7 @@ function setCardFace(card, flipped, focus = false) {
 
 for (const card of document.querySelectorAll('[data-stat-card], [data-project-card]')) {
   card.addEventListener('click', event => {
-    if (event.target.closest('a')) return;
+    if (event.target.closest('a, .rating-chart')) return;
     if (card.hasAttribute('data-project-card')) {
       const wasCompact = projectRow.matches && !card.classList.contains('expanded');
       expandProject(projectCards.indexOf(card));
@@ -443,7 +460,7 @@ function collectSearchItems() {
   }
   for (const card of document.querySelectorAll('[data-stat-card]')) {
     const title = card.querySelector('.flip-front h3').firstChild.textContent.trim();
-    add(title + ' achievements', 'Stats', card.textContent + ' rating rank contests difficulty', () => {
+    add(title + ' achievements', 'Stats', card.textContent + ' rating history graph rank contests difficulty', () => {
       card.scrollIntoView({ block: 'center' });
       if (!card.classList.contains('is-flipped')) card.querySelector('.flip-front .flip-toggle').click();
       else card.querySelector('.flip-back .flip-toggle').focus({ preventScroll: true });

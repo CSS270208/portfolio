@@ -12,7 +12,7 @@ if (process.argv.includes('--snapshot')) {
   console.log(data);
 } else {
   const types = { pdf: 'application/pdf', html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml',
-    ttf: 'font/ttf', png: 'image/png', webp: 'image/webp', jpg: 'image/jpeg' };
+    txt: 'text/plain', xml: 'application/xml', ttf: 'font/ttf', png: 'image/png', webp: 'image/webp', jpg: 'image/jpeg' };
   createServer(async (req, res) => {
     try {
       const path = req.url.split('?')[0];
@@ -22,7 +22,7 @@ if (process.argv.includes('--snapshot')) {
         return await stats(req, res);
       }
       const file = path === '/' ? '/index.html' : path;
-      if (!['/index.html', '/assets/Chandra-Shekhar-Singhal-Resume.pdf', '/styles.css', '/photo-wheel.js', '/script.js', '/badge.js', '/profile-stats.js', '/stats.js'].includes(file)
+      if (!['/index.html', '/robots.txt', '/sitemap.xml', '/assets/Chandra-Shekhar-Singhal-Resume.pdf', '/styles.css', '/photo-wheel.js', '/script.js', '/badge.js', '/profile-stats.js', '/stats.js'].includes(file)
           && !/^\/assets\/[\w-]+\.(svg|ttf|png|webp|jpg)$/.test(file)) return res.writeHead(404).end();
       const body = await readFile(new URL('.' + file, import.meta.url));
       res.setHeader('Content-Type', types[file.split('.').pop()]);

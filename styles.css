@@ -401,6 +401,20 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 .contact-wrap { background-color: var(--soft); transition: background-color .45s; }
 .contact { display: grid; grid-template-columns: 1.35fr .65fr; gap: clamp(34px, 8vw, 100px); padding-top: 95px; padding-bottom: 95px; align-items: end; }
 .contact h2 { font-size: clamp(66px, 8vw, 110px); }
+#contact-heading { --dust-padding: 48px; }
+#contact-heading :is(span, em) { display: inline-block; }
+#contact-heading canvas {
+  position: absolute;
+  inset: calc(-1 * var(--dust-padding));
+  width: calc(100% + 2 * var(--dust-padding));
+  height: calc(100% + 2 * var(--dust-padding));
+  pointer-events: none;
+  display: none;
+}
+@media screen and (forced-colors: none) {
+  #contact-heading.dust-ready :is(span, em) { opacity: 0; }
+  #contact-heading.dust-ready canvas { display: block; }
+}
 .contact > div:first-child > p:not(.eyebrow) { max-width: 420px; margin: 24px 0 25px; color: var(--muted); }
 .contact-links { display: grid; gap: 10px; }
 .contact-links a { display: flex; align-items: center; justify-content: space-between; border: 1px solid var(--line); border-radius: 100px; padding: 13px 20px; font-size: 16px; font-weight: 550; transition: transform .5s var(--spring), background-color .35s, color .35s; }
@@ -703,7 +717,6 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 .skill-card:first-child .skill-symbol { font-size: 76px; }
 .skill-card:nth-child(2) { min-height: 245px; --surface: var(--project-one); }
 .skill-card:nth-child(3) { --surface: var(--project-two); }
-.skill-symbol { translate: 0 var(--scroll-shift, 0px); }
 .education, .experience { padding-block: clamp(60px, 7vw, 110px); }
 .education {
   display: grid;
@@ -1064,7 +1077,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
   .skill-card:first-child .skill-symbol { font-size: 54px; }
 }
 @media(prefers-reduced-motion: reduce) {
-  .paper-patch, .paper-shape[data-parallax], .skill-symbol, .milestone-art { translate: none; }
+  .paper-patch, .paper-shape[data-parallax], .milestone-art { translate: none; }
   .photo-slot { transition: none; }
 }
 
@@ -1454,18 +1467,42 @@ html:has(#resume-dialog[open]) { overflow: hidden; }
   border: 0;
   background: transparent;
   overflow: visible;
-  perspective: 1100px;
+  perspective: 3100px;
   cursor: pointer;
 }
+@property --flip-angle {
+  syntax: '<angle>';
+  inherits: true;
+  initial-value: 0deg;
+}
 .flip-inner {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   min-width: 0;
   min-height: clamp(240px, 24vw, 315px);
   transform-style: preserve-3d;
-  transition: transform .7s cubic-bezier(.22,.72,.23,1);
+  /* Lift and shade both faces in sync with the turn, including reversals. */
+  --flip-angle: 0deg;
+  --lift: 0;
+  /* Compensate for the near edge growing in perspective. */
+  transform: translateY(calc(-5px * var(--lift))) rotateY(var(--flip-angle))
+             scaleY(calc(1 - .045 * var(--lift)));
+  transition: --flip-angle .6s cubic-bezier(.42,0,.32,1.045);
 }
-.snapshot-item.is-flipped .flip-inner { transform: rotateY(180deg); }
+@supports (opacity: sin(1deg)) {
+  .flip-inner { --lift: sin(var(--flip-angle)); }
+}
+.is-flipped .flip-inner { --flip-angle: 180deg; }
+.flip-face::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(90deg, #0003, transparent 65%, #fff2);
+  opacity: calc(.6 * var(--lift));
+}
 .flip-face {
   grid-area: 1 / 1;
   display: flex;
@@ -1481,6 +1518,22 @@ html:has(#resume-dialog[open]) { overflow: hidden; }
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   overflow: hidden;
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.snapshot .snapshot-item, .project-grid .project-card {
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.snapshot-item, .project-card):is(:hover, :focus-within):not(.is-pending) {
+    box-shadow: none;
+  }
+  :is(.snapshot-item, .project-card):is(:hover, :focus-within):not(.is-pending) .flip-face {
+    box-shadow: 0 12px 26px color-mix(in srgb, var(--ink) 17%, transparent),
+                0 2px 5px color-mix(in srgb, var(--ink) 8%, transparent);
+  }
+  :is(.snapshot-item, .project-card):active:not(.is-pending) .flip-face {
+    box-shadow: 0 3px 8px color-mix(in srgb, var(--ink) 10%, transparent);
+  }
 }
 .flip-front { transform: rotateY(0deg); }
 .flip-back { transform: rotateY(180deg); }
@@ -1521,14 +1574,102 @@ html:has(#resume-dialog[open]) { overflow: hidden; }
 .total-platforms dt { font-size: 12px; color: var(--muted); white-space: nowrap; }
 .total-platforms dd { margin: 0; font-weight: 650; font-size: 15px; font-variant-numeric: tabular-nums; }
 .total-card .total-source { font-size: 11px; margin: 0; }
-.stat-back-content { display: grid; gap: 13px; }
+.stat-back-content { display: grid; gap: 10px; }
 .stat-highlights, .stat-difficulties, .stat-ranks { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin: 0; }
 .stat-highlights dt, .stat-difficulties dt, .stat-ranks dt { font-size: 12px; opacity: .9; }
 .stat-highlights dd { margin: 0; font: 400 clamp(30px, 3vw, 42px)/1 var(--serif); }
-.stat-difficulties { grid-template-columns: repeat(3,minmax(0,1fr)); border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent); padding-top: 9px; }
-.stat-ranks { border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent); padding-top: 9px; }
+.stat-difficulties { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.stat-difficulties, .stat-ranks { border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent); padding-top: 6px; }
 .stat-difficulties dd, .stat-ranks dd { margin: 3px 0 0; font-size: 15px; font-weight: 650; font-variant-numeric: tabular-nums; }
-.stat-profile-link { justify-self: start; text-decoration: underline; text-underline-offset: 3px; font-size: 12px; padding: 3px 0; }
+.stat-profile { display: flex; align-items: center; gap: 6px; }
+.stat-profile-link {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 15px;
+  border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+  border-radius: 24px;
+  background: color-mix(in srgb, currentColor 7%, transparent);
+  font: 600 14px/1.2 var(--sans);
+  letter-spacing: 0;
+  white-space: nowrap;
+  transition: background-color .2s, border-color .2s;
+}
+.stat-profile-link span { font-size: 19px; font-weight: 400; }
+.stat-profile-link:is(:hover, :focus-visible) {
+  outline-color: currentColor;
+  border-color: currentColor;
+  background: color-mix(in srgb, currentColor 16%, transparent);
+}
+.snapshot .flip-back:has(.rating-chart) { gap: 10px; padding-block: 18px; }
+/* Keep a keyboard target for the card-wide return action. */
+.stat-back-content + .flip-toggle {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.rating-chart { font-size: 12px; font-variant-numeric: tabular-nums; }
+.rating-chart figcaption, .rating-dates {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px;
+}
+.rating-chart figcaption { font-weight: 600; }
+.rating-chart output { font-weight: 500; }
+.rating-dates { opacity: .85; font-size: 11px; }
+.rating-plot {
+  position: relative;
+  height: 114px;
+  margin: 0 5px;
+  background: linear-gradient(color-mix(in srgb, currentColor 16%, transparent) 0 0) center / 100% 1px no-repeat;
+}
+.rating-plot svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.rating-plot path:first-child { fill: currentColor; opacity: .1; }
+.rating-plot .contest-dots { fill: none; stroke: currentColor; stroke-width: 5; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.rating-plot polyline { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.rating-plot::after {
+  content: '';
+  position: absolute;
+  top: var(--point-y);
+  left: var(--point-x);
+  translate: -50% -50%;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 18%, transparent);
+  pointer-events: none;
+}
+.rating-plot input {
+  position: absolute;
+  inset: 0 -8px;
+  width: calc(100% + 16px);
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+.rating-plot:has(:focus-visible) { outline: 2px solid currentColor; outline-offset: 4px; }
+@media (prefers-reduced-motion: no-preference) {
+  .is-flipped .rating-plot { animation: plot-history .72s .3s var(--ease) backwards; }
+}
+@keyframes plot-history {
+  from { clip-path: inset(-10px 100% -10px -10px); }
+  to { clip-path: inset(-10px); }
+}
+@media (max-width: 360px), (min-width: 621px) and (max-width: 720px), (min-width: 991px) and (max-width: 1080px) {
+  .stat-profile-link { gap: 4px; padding-inline: 10px; font-size: 13px; }
+  .snapshot .flip-back:has(.rating-chart) h3 { font-size: 28px; }
+}
 @media (max-width: 990px) and (min-width: 621px) {
   .snapshot { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .snapshot .total-card { grid-column: 1 / -1; }
@@ -1548,9 +1689,11 @@ html:has(#resume-dialog[open]) { overflow: hidden; }
   .total-platforms dt { font-size: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .flip-inner { transform-style: flat; transition: none; }
-  .snapshot-item.is-flipped .flip-inner, .flip-face { transform: none; }
-  .flip-face[inert] { visibility: hidden; }
+  .flip-inner { transform-style: flat; }
+  .flip-inner, .flip-face { transform: none; transition-property: none; }
+  .flip-face::before { display: none; }
+  /* Inert already excludes hidden controls. Avoid inherited visibility delays on focus. */
+  .flip-face[inert] { opacity: 0; }
   .flip-toggle span { transition: none; }
 }
 
@@ -1575,10 +1718,9 @@ html:has(#resume-dialog[open]) { overflow: hidden; }
 .project-grid .project-card {
   display: grid; grid-template-columns: minmax(0,1fr); margin: 0;
   border: 0; background: transparent; overflow: visible; cursor: pointer;
-  perspective: 1250px;
+  perspective: 4800px;
 }
 .project-card .flip-inner { min-height: 0; }
-.project-card.is-flipped .flip-inner { transform: rotateY(180deg); }
 .project-card .flip-face { padding: 0; gap: 0; justify-content: flex-start; background: var(--paper); }
 .project-card .flip-front .project-visual {
   aspect-ratio: auto; height: clamp(155px, 16vw, 218px);
@@ -1619,10 +1761,6 @@ html:has(#resume-dialog[open]) { overflow: hidden; }
   .snapshot .flip-face { gap: 12px; }
   .project-card .project-details { padding: 17px; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .project-card.is-flipped .flip-inner { transform: none; }
-}
-
 @media (max-width: 560px) {
   .project-card .parking-print, .project-card .reservation-print { width: min(90%, 188px); }
 }
@@ -1794,8 +1932,11 @@ html:has(#resume-dialog[open]) { overflow: hidden; }
   .project-card .flip-front h3 { font-size: clamp(29px, 2.65vw, 38px); }
   .project-card:not(.expanded) .flip-front h3 { font-size: clamp(26px, 2.1vw, 32px); }
   .project-card:not(.expanded) .project-purpose { display: none; }
-  .project-card:not(.expanded) .flip-back { display: none; }
-  .project-card:not(.expanded) .flip-inner { transition: none; }
+  /* Keep the back out of the compact layout while it turns away. */
+  .project-card:not(.expanded) .flip-back {
+    position: absolute;
+    inset: 0;
+  }
   .project-card .parking-print, .project-card .reservation-print {
     width: min(94%, 16vw, 226px);
     padding: 12px;
@@ -1991,7 +2132,8 @@ html:has(#resume-dialog[open]) { overflow: hidden; }
 }
 @media (prefers-reduced-motion: no-preference) {
   :root { transition: --accent .48s var(--ease), --paper .48s var(--ease), --stamp .48s var(--ease); }
-  .flip-face, .school-card, .search-field, .mobile-nav, .project-progress span,
+  .flip-face { transition: box-shadow .4s var(--ease), background-color .45s var(--ease), color .4s, border-color .4s; }
+  .school-card, .search-field, .mobile-nav, .project-progress span,
   .resume-sheet, .project-card .project-visual {
     transition: background-color .45s var(--ease), color .4s, border-color .4s;
   }

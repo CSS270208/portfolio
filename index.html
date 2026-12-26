@@ -6,7 +6,8 @@
   <meta name="description" content="Chandra Shekhar Singhal — Computer Science and Engineering undergraduate specializing in Human–Computer Interaction and Gaming Technology at IIIT Nagpur, competitive programmer, and software development enthusiast.">
   <meta name="theme-color" content="#f4f5ef">
   <title>Chandra Shekhar Singhal — Portfolio</title>
-  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://cssinghal.vercel.app/">
+  <link rel="icon" href="assets/favicon.svg?v=2" type="image/svg+xml">
   <script>
     // Apply a returning visitor’s colors before the first paint.
     try {
@@ -122,6 +123,18 @@
         <button class="motion-switch" type="button" aria-label="Pause motion">Ⅱ</button>
       </div>
     </section>
+    <template id="rating-template">
+      <figcaption>Rating history <output></output></figcaption>
+      <div class="rating-plot">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <path></path>
+          <polyline></polyline>
+          <path class="contest-dots"></path>
+        </svg>
+        <input type="range" min="0" step="1">
+      </div>
+      <div class="rating-dates" aria-hidden="true"><span></span><span></span></div>
+    </template>
     <section class="coding shell" id="stats" tabindex="-1" aria-labelledby="stats-heading">
       <div class="stats-header reveal">
         <h2 id="stats-heading">Coding <em>stats.</em></h2>
@@ -143,7 +156,7 @@
               <div class="total-hero">
                 <div class="total-metric">
                   <span class="snapshot-value" data-stat="total">—</span>
-                  <span class="total-caption">6 platforms + 80 extra problems</span>
+                  <span class="total-caption">Problems across platforms</span>
                 </div>
                 <img class="milestone-art" src="assets/notes.svg" alt="" data-parallax="0.025">
               </div>
@@ -161,7 +174,7 @@
                   <div><dt>HackerRank*</dt><dd data-stat="hackerrank.solved">—</dd></div>
                   <div><dt>Code360</dt><dd data-stat="code360.solved">—</dd></div>
                 </dl>
-                <p class="total-source">Includes 80 extra problems. *HackerRank badge challenge counts.</p>
+                <p class="total-source">*HackerRank badge challenge counts.</p>
               </div>
               <button class="flip-toggle" type="button" aria-label="Return to total problems solved">Back to overview <span aria-hidden="true">↻</span></button>
             </div>
@@ -180,7 +193,10 @@
               <button class="flip-toggle" type="button" aria-label="Show LeetCode achievements">More achievements <span aria-hidden="true">↻</span></button>
             </div>
             <div class="flip-face flip-back" inert aria-hidden="true">
-              <h3>LeetCode</h3>
+              <div class="stat-profile">
+                <h3>LeetCode</h3>
+                <a class="stat-profile-link" href="https://leetcode.com/u/CSS27/" target="_blank" rel="noopener noreferrer" aria-label="View LeetCode profile">View profile <span aria-hidden="true">↗</span></a>
+              </div>
               <div class="stat-back-content">
                 <dl class="stat-highlights">
                   <div><dt>Problems solved</dt><dd data-stat="leetcode.solved">—</dd></div>
@@ -191,9 +207,9 @@
                   <div><dt>Medium</dt><dd data-stat="leetcode.medium">—</dd></div>
                   <div><dt>Hard</dt><dd data-stat="leetcode.hard">—</dd></div>
                 </dl>
-                <a class="stat-profile-link" href="https://leetcode.com/u/CSS27/" target="_blank" rel="noopener noreferrer">LeetCode profile ↗</a>
+                <figure class="rating-chart"></figure>
               </div>
-              <button class="flip-toggle" type="button" aria-label="Return to LeetCode overview">Back to overview <span aria-hidden="true">↻</span></button>
+              <button class="flip-toggle" type="button" aria-label="Return to LeetCode overview"></button>
             </div>
           </div>
         </article>
@@ -210,15 +226,22 @@
               <button class="flip-toggle" type="button" aria-label="Show CodeChef achievements">More achievements <span aria-hidden="true">↻</span></button>
             </div>
             <div class="flip-face flip-back" inert aria-hidden="true">
-              <h3>CodeChef</h3>
+              <div class="stat-profile">
+                <h3>CodeChef</h3>
+                <a class="stat-profile-link" href="https://www.codechef.com/users/css_27" target="_blank" rel="noopener noreferrer" aria-label="View CodeChef profile">View profile <span aria-hidden="true">↗</span></a>
+              </div>
               <div class="stat-back-content">
                 <dl class="stat-highlights">
                   <div><dt>Problems solved</dt><dd data-stat="codechef.solved">—</dd></div>
                   <div><dt>Country rank</dt><dd data-stat="codechef.countryRank">—</dd></div>
                 </dl>
-                <a class="stat-profile-link" href="https://www.codechef.com/users/css_27" target="_blank" rel="noopener noreferrer">CodeChef profile ↗</a>
+                <dl class="stat-ranks">
+                  <div><dt>Peak rating</dt><dd data-stat="codechef.peak">—</dd></div>
+                  <div><dt>Best contest rank</dt><dd data-stat="codechef.bestRank">—</dd></div>
+                </dl>
+                <figure class="rating-chart"></figure>
               </div>
-              <button class="flip-toggle" type="button" aria-label="Return to CodeChef overview">Back to overview <span aria-hidden="true">↻</span></button>
+              <button class="flip-toggle" type="button" aria-label="Return to CodeChef overview"></button>
             </div>
           </div>
         </article>
@@ -416,9 +439,9 @@
           </div>
         </div>
         <div class="skills-grid" id="skills" tabindex="-1" aria-label="Technical skills">
-          <article class="skill-card reveal"><span class="skill-symbol" data-parallax="0.045" aria-hidden="true">&lt;/&gt;</span><h3>Programming</h3><ul class="skills-list"><li>C++</li><li>Python</li><li>JavaScript</li><li>SQL</li></ul></article>
-          <article class="skill-card reveal"><span class="skill-symbol" data-parallax="0.045" aria-hidden="true">ƒ(x)</span><h3>Problem solving</h3><ul class="skills-list"><li>Data structures</li><li>Algorithms</li><li>OOP</li></ul></article>
-          <article class="skill-card reveal"><span class="skill-symbol" data-parallax="0.045" aria-hidden="true">[↗]</span><h3>Development</h3><ul class="skills-list"><li>Git</li><li>Linux</li><li>Unity</li></ul></article>
+          <article class="skill-card reveal"><span class="skill-symbol" aria-hidden="true">&lt;/&gt;</span><h3>Programming</h3><ul class="skills-list"><li>C++</li><li>Python</li><li>JavaScript</li><li>SQL</li></ul></article>
+          <article class="skill-card reveal"><span class="skill-symbol" aria-hidden="true">ƒ(x)</span><h3>Problem solving</h3><ul class="skills-list"><li>Data structures</li><li>Algorithms</li><li>OOP</li></ul></article>
+          <article class="skill-card reveal"><span class="skill-symbol" aria-hidden="true">[↗]</span><h3>Development</h3><ul class="skills-list"><li>Git</li><li>Linux</li><li>Unity</li></ul></article>
         </div>
       </div>
     </section>
@@ -488,7 +511,7 @@
     <section class="contact-wrap editorial-section" id="contact" tabindex="-1" aria-labelledby="contact-heading">
       <div class="paper-patch contact-patch" data-parallax="-0.19" aria-hidden="true"></div>
       <div class="shell contact"><div class="reveal"><div class="contact-heading">
-          <h2 id="contact-heading">Let's <em>connect.</em></h2>
+          <h2 id="contact-heading"><span>Let's</span> <em>connect.</em><canvas aria-hidden="true"></canvas></h2>
         <a class="pixel-art contact-shape" href="mailto:chandrashekhar.singhal.dev@gmail.com" aria-label="Email Chandra Shekhar Singhal"><canvas data-art="letter" width="320" height="224" aria-hidden="true"></canvas></a>
         </div>
         <p>Open to software engineering internships and collaboration.</p>

@@ -1,3 +1,31 @@
+function drawDust(context, dot, x, y, size, px, py, blend, progress) {
+  if (progress < 1) {
+    if (progress <= 0) return false;
+    const travel = (1-progress)**2;
+    x += (dot.force-1)*54*travel;
+    y -= 42*travel;
+    size *= Math.min(1,progress*2);
+  }
+  const dx = x-px, dy = y-py;
+  const distanceSquared = dx*dx+dy*dy;
+  let push = 0;
+  if (distanceSquared < 48*48) {
+    const distance = Math.max(.1,Math.sqrt(distanceSquared));
+    push = 23*dot.force*(1-distance/48)**2/distance;
+  }
+  const shiftX = dx*push-dot.dx, shiftY = dy*push-dot.dy;
+  const moving = Math.abs(shiftX) + Math.abs(shiftY) > .025;
+  if (moving) {
+    dot.dx += shiftX*blend;
+    dot.dy += shiftY*blend;
+  } else {
+    dot.dx = dx*push;
+    dot.dy = dy*push;
+  }
+  context.fillRect(x+dot.dx-size/2,y+dot.dy-size/2,size,size);
+  return moving;
+}
+
 (() => {
   const button = document.querySelector('.badge');
   const canvas = button.querySelector('canvas');
@@ -7,6 +35,7 @@
   const {sin, cos, abs, PI} = Math;
   let scale, dark, colors, limit;
   let swing = .21, velocity = 0, twist = 0, back = false;
+  let turn = 0, turnTime = 0;
   let pointer, drag, moved, visible, frame, last = 0, clock = 0;
   let paused = reduced.matches;
   let resting = false;
@@ -31,6 +60,7 @@
   const surface = face.getContext('2d');
   surface.setTransform(2,0,0,2,312,152);
   let redrawFace = true;
+  let lastPointerX, lastPointerY;
   const ink = '#000', paper = '#fff', orange = '#f00';
   // Keep large squares in the portrait and finer ones for small type.
   const dots = [];
@@ -284,35 +314,10 @@
 
   // Displacements stay attached to their own samples as the badge moves.
   let settling = false;
-  function particle(context,dot,x,y,size,px,py,blend) {
-    if (entrance < 1) {
-      const row = context === surface ? y+suspension : y;
-      const progress = (entrance*552-row-dot.force*30)/110;
-      if (progress <= 0) return;
-      if (progress < 1) {
-        const travel = (1-progress)**2;
-        x += (dot.force-1)*54*travel;
-        y -= 42*travel;
-        size *= Math.min(1,progress*2);
-      }
-    }
-    const dx = x-px, dy = y-py;
-    const distanceSquared = dx*dx+dy*dy;
-    let push = 0;
-    if (distanceSquared < 48*48) {
-      const distance = Math.max(.1,Math.sqrt(distanceSquared));
-      push = 23*dot.force*(1-distance/48)**2/distance;
-    }
-    const shiftX = dx*push-dot.dx, shiftY = dy*push-dot.dy;
-    if (abs(shiftX)+abs(shiftY)>.025) {
-      dot.dx += shiftX*blend;
-      dot.dy += shiftY*blend;
-      settling = true;
-    } else {
-      dot.dx = dx*push;
-      dot.dy = dy*push;
-    }
-    context.fillRect(x+dot.dx-size/2,y+dot.dy-size/2,size,size);
+  function particle(context, dot, x, y, size, px, py, blend) {
+    const row = context === surface ? y + suspension : y;
+    const progress = entrance === 1 ? 1 : (entrance * 552 - row - dot.force * 30) / 110;
+    if (drawDust(context, dot, x, y, size, px, py, blend, progress)) settling = true;
   }
 
   function ribbons(pivot,top,px,py,blend) {
@@ -372,9 +377,11 @@
     frame = 0;
     if (!visible) return;
     const dt = Math.min(.035,(time-last)/1000);
-    if (colourUntil > time) {
+    // Keep the last sample pending while offscreen, even if the transition ends.
+    if (colourUntil) {
       colors[0] = getComputedStyle(document.documentElement).getPropertyValue('--accent');
       redrawFace = true;
+      if (time >= colourUntil) colourUntil = 0;
     }
     last = time;
     if (entrance < 1) {
@@ -412,8 +419,13 @@
       }
     }
     const goal = back ? PI : 0;
-    twist += (goal-twist)*(reduced.matches ? 1 : 1-Math.exp(-11*dt));
-    if (abs(goal-twist)<.002) twist = goal;
+    if (twist !== goal) {
+      // Reverse the same eased path from the current frame.
+      const step = Math.max(0, time-turnTime)/550;
+      turn = reduced.matches ? Number(back) : Math.max(0, Math.min(1, turn + (back ? step : -step)));
+      turnTime = time;
+      twist = PI * (1-cos(PI*turn))/2;
+    }
     view.resetTransform();
     view.clearRect(0,0,canvas.width,canvas.height);
     view.setTransform(scale,0,0,scale,canvas.width/2,0);
@@ -451,7 +463,12 @@
     if (abs(horizontal-lookX)+abs(vertical-lookY)>.01) settling = true;
     printFace(twist>PI/2,Math.round(lookX*12)/12,Math.round(lookY*8)/8,
       !paused && (clock%4.7>4.52 || abs(clock%9.4-4.95)<.075));
-    if (redrawFace || active) {
+    // Reuse the raster while the local pointer and the printed face are unchanged.
+    const localX = active ? px : null;
+    const localY = active ? py : null;
+    if (redrawFace || localX !== lastPointerX || localY !== lastPointerY) {
+      lastPointerX = localX;
+      lastPointerY = localY;
       surface.clearRect(-156,-76,312,412);
       let color = 0;
       surface.fillStyle = colors[0];
@@ -463,7 +480,7 @@
         }
         particle(surface,dot,dot.x,dot.y,dot.size,px,py,blend);
       }
-      redrawFace = settling || active;
+      redrawFace = settling;
     }
     view.imageSmoothingQuality = 'high';
     view.drawImage(face,-156,-76,312,412);
@@ -474,8 +491,10 @@
   let colourUntil = 0;
   function refresh() {
     const ratio = Math.max(2,Math.min(3,devicePixelRatio));
-    canvas.width = Math.round(canvas.clientWidth*ratio);
-    canvas.height = Math.round(canvas.clientHeight*ratio);
+    const width = Math.round(canvas.clientWidth*ratio);
+    const pixelHeight = Math.round(canvas.clientHeight*ratio);
+    if (canvas.width !== width) canvas.width = width;
+    if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
     scale = canvas.height/height;
     limit = Math.min(.36, (canvas.width/scale/2-126)/400);
     const style = getComputedStyle(document.documentElement);
@@ -575,6 +594,7 @@
   function flip() {
     elapsed = pointer = drag = null;
     back = !back;
+    turnTime = performance.now();
     button.style.cursor = '';
     document.querySelector('#badge-help').hidden = toggle.hidden = back;
     controls.hidden = !back;
@@ -618,6 +638,130 @@
   document.addEventListener('visibilitychange',requestDraw);
   pause(paused);
   refresh();
+})();
+
+// The real heading determines line breaks, including when the words wrap.
+(() => {
+  const heading = document.querySelector('#contact-heading');
+  const canvas = heading.querySelector('canvas');
+  const context = canvas.getContext('2d');
+  if (!context || !window.IntersectionObserver || !window.ResizeObserver) return;
+
+  const words = [heading.querySelector('span'), heading.querySelector('em')];
+  const mask = document.createElement('canvas');
+  const ink = mask.getContext('2d', { willReadFrequently: true });
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const padding = parseFloat(getComputedStyle(heading).getPropertyValue('--dust-padding'));
+  let groups, pointer, frame, start, last, visible = false;
+  let paletteUntil = 0;
+  let revealed = reduced.matches;
+
+  function sampleWord(word, pitch) {
+    const style = getComputedStyle(word);
+    const fontSize = parseFloat(style.fontSize);
+    const text = word.textContent;
+    mask.width = Math.ceil((word.offsetWidth + 12) / pitch);
+    mask.height = Math.ceil((word.offsetHeight + 12) / pitch);
+    ink.scale(1 / pitch, 1 / pitch);
+    ink.font = style.fontStyle + ' bold ' + style.fontSize + ' ' + style.fontFamily;
+    ink.letterSpacing = style.letterSpacing;
+    ink.fillText(text, 4, 4 + fontSize * .82, word.offsetWidth);
+    const pixels = ink.getImageData(0, 0, mask.width, mask.height).data;
+    const left = word.offsetLeft - 4;
+    const top = word.offsetTop - 4;
+    const dots = [];
+    for (let i = 0; i < pixels.length; i += 4) {
+      const coverage = pixels[i + 3] / 255;
+      if (!coverage) continue;
+      dots.push({
+        x: left + (i / 4 % mask.width + .5) * pitch,
+        y: top + (Math.floor(i / 4 / mask.width) + .5) * pitch,
+        size: pitch * .9 * Math.sqrt(coverage),
+        force: .52 + Math.random(), dx: 0, dy: 0
+      });
+    }
+    return { style, dots };
+  }
+
+  function resize() {
+    if (!visible || !heading.offsetWidth) return;
+    // Keep adjacent squares aligned to the backing pixels on small screens.
+    const ratio = Math.min(3, Math.max(2, Math.round(devicePixelRatio)));
+    const spacing = parseFloat(getComputedStyle(heading).fontSize) / 44;
+    const pitch = Math.round(Math.max(1.25, spacing) * ratio) / ratio;
+    canvas.width = Math.round((heading.offsetWidth + 2 * padding) * ratio);
+    canvas.height = Math.round((heading.offsetHeight + 2 * padding) * ratio);
+    context.setTransform(ratio, 0, 0, ratio, padding * ratio, padding * ratio);
+    groups = words.map(word => sampleWord(word, pitch));
+    // Resizing clears the canvas. Repaint before the next browser frame.
+    cancelAnimationFrame(frame);
+    draw(performance.now());
+    heading.classList.add('dust-ready');
+  }
+
+  function requestDraw() {
+    if (visible && groups && !frame) frame = requestAnimationFrame(draw);
+  }
+
+  function draw(time) {
+    frame = 0;
+    if (!visible) return;
+    start ??= time;
+    const progress = revealed || reduced.matches ? 1 : Math.min(1, (time - start) / 1250);
+    const dt = Math.max(0, Math.min(.035, (time - (last ?? time)) / 1000));
+    last = time;
+    const blend = reduced.matches ? 1 : 1 - Math.exp(-(pointer ? 26 : 13) * dt);
+    const wave = progress * (heading.offsetHeight + 110);
+    context.clearRect(-padding, -padding, canvas.width, canvas.height);
+    let moving = false;
+    for (const { style, dots } of groups) {
+      context.fillStyle = style.color;
+      for (const dot of dots) {
+        const arrival = progress === 1 ? 1 : (wave - dot.y - dot.force * 20) / 75;
+        if (drawDust(context, dot, dot.x, dot.y, dot.size,
+          pointer?.x ?? -1000, pointer?.y ?? -1000, blend, arrival)) moving = true;
+      }
+    }
+    revealed = progress === 1;
+    if (!revealed || moving || time < paletteUntil) requestDraw();
+  }
+
+  let tapTimer;
+  function scatter(event) {
+    if (reduced.matches) return;
+    clearTimeout(tapTimer);
+    const rect = heading.getBoundingClientRect();
+    pointer = { x: event.clientX - rect.left, y: event.clientY - rect.top };
+    requestDraw();
+  }
+  function release() {
+    clearTimeout(tapTimer);
+    pointer = null;
+    requestDraw();
+  }
+  heading.addEventListener('pointermove', scatter);
+  heading.addEventListener('pointerdown', scatter);
+  heading.addEventListener('pointerleave', event => {
+    if (event.pointerType !== 'touch') release();
+  });
+  heading.addEventListener('pointercancel', release);
+  heading.addEventListener('pointerup', event => {
+    // A quick tap may end before the browser paints the first displaced frame.
+    if (event.pointerType === 'touch') tapTimer = setTimeout(release, 140);
+  });
+  reduced.addEventListener('change', release);
+  new MutationObserver(() => {
+    paletteUntil = performance.now() + 1000;
+    requestDraw();
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-mode'] });
+  new ResizeObserver(resize).observe(heading);
+  document.fonts.ready.then(() => {
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      pointer = null;
+      if (visible) resize();
+    }).observe(heading);
+  });
 })();
 
 // Smaller pixel illustrations share the badge palette and only animate on demand.
@@ -708,8 +852,13 @@
     host.addEventListener('pointerenter',play);
     host.addEventListener('click',play);
     host.addEventListener('focus',play);
-    new MutationObserver(refresh).observe(document.documentElement,
+    const root = document.documentElement;
+    new MutationObserver(refresh).observe(root,
       {attributes:true,attributeFilter:['data-theme','data-mode']});
+    // An attribute change can still read the previous colours during a CSS transition.
+    root.addEventListener('transitionend', event => {
+      if (event.target === root && ['--accent', '--paper', '--stamp'].includes(event.propertyName)) refresh();
+    });
     refresh();
   }
 })();
