@@ -17,6 +17,7 @@
   </script>
   <link rel="stylesheet" href="styles.css">
   <script src="photo-wheel.js" defer></script>
+  <script src="badge.js" defer></script>
   <script src="script.js" defer></script>
   <script src="profile-stats.js" defer></script>
   <script src="stats.js" defer></script>
@@ -30,10 +31,17 @@
         <a href="#stats">Stats</a><a href="#work">Work</a><a href="#experience">Experience</a><a href="#about">About</a><a href="#education">Education</a>
       </nav>
       <div class="header-actions">
-        <button class="open-search" type="button" aria-haspopup="dialog" aria-controls="search-dialog" aria-label="Search portfolio" aria-keyshortcuts="/ Control+k Meta+k">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
-          <span>Search</span><kbd>/</kbd>
-        </button>
+        <div class="open-search">
+          <div class="search-field">
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+            <input aria-keyshortcuts="/ Control+k Meta+k" id="search-input" type="search" role="combobox" aria-label="Search sections and actions" aria-controls="suggestions" aria-expanded="false" aria-autocomplete="list" autocomplete="off" placeholder="Search">
+            <kbd>/</kbd>
+          </div>
+          <div id="search-dialog" hidden>
+            <p class="search-caption" role="status">Suggestions</p>
+            <div id="suggestions" role="listbox" aria-label="Suggestions"></div>
+          </div>
+        </div>
         <div class="palette-picker" role="group" aria-label="Choose a color palette">
           <span class="palette-label">Palette</span>
           <div class="swatches">
@@ -62,15 +70,6 @@
       <a href="#contact">Contact <span aria-hidden="true">↗</span></a>
     </nav>
   </header>
-  <dialog id="search-dialog" aria-label="Search portfolio">
-    <div class="search-field">
-      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
-      <input autofocus id="search-input" type="search" role="combobox" aria-label="Search sections and actions" aria-controls="suggestions" aria-expanded="true" aria-autocomplete="list" autocomplete="off" placeholder="Search projects, skills, actions…">
-      <button type="button" aria-label="Close search">×</button>
-    </div>
-    <p class="search-caption" role="status">Suggestions</p>
-    <div id="suggestions" role="listbox" aria-label="Suggestions"></div>
-  </dialog>
   <main id="main">
     <section class="hero shell" aria-labelledby="hero-heading">
       <div class="hero-copy">
@@ -84,9 +83,17 @@
         </div>
       </div>
       <div class="hero-art">
-        <div class="graph-paper"></div>
-        <div class="ink-disc"></div>
-        <img class="terminal" src="assets/terminal.webp" alt="Illustration of a vintage computer with ferns" width="1254" height="1254" fetchpriority="high">
+        <button class="badge" type="button" aria-label="Chandra Shekhar Singhal, developer at IIIT Nagpur. Flip to Carrot Run" aria-describedby="badge-help">
+          <canvas aria-hidden="true"></canvas>
+        </button>
+        <span id="badge-help"><button type="button" class="badge-action">Feed carrot</button> · Drag to swing · Tap to flip<span class="sr-only">. Use left and right arrows to swing and Enter to flip.</span></span>
+        <div class="run-controls" hidden>
+          <button type="button" class="run-toggle">Start</button>
+          <button type="button" class="run-exit">Flip back</button>
+        </div>
+        <span class="sr-only" id="run-help">Tap the badge or press Space to jump. Collect carrots and avoid spikes. Press Escape to flip back.</span>
+        <span class="sr-only run-status" role="status"></span>
+        <button class="motion-switch" type="button" aria-label="Pause motion">Ⅱ</button>
       </div>
     </section>
     <section class="coding shell" id="stats" tabindex="-1" aria-labelledby="stats-heading">
@@ -301,12 +308,14 @@
           </div>
         </article>
       </div>
+      <div class="project-progress" aria-hidden="true"><span></span></div>
+      <div class="project-pages" role="group" aria-label="Choose a project"></div>
       <a class="outline-button all-work reveal" href="https://github.com/CSS270208?tab=repositories" target="_blank" rel="noopener noreferrer">More on GitHub <span aria-hidden="true">↗</span></a>
     </section>
     <section class="experience shell editorial-section" id="experience" tabindex="-1" aria-labelledby="experience-heading">
       <div class="section-heading reveal">
         <h2 id="experience-heading">Experience <em>&amp; activities.</em></h2>
-        <button class="paper-shape triangle experience-shape" data-parallax="-0.24" type="button" aria-label="Spin paper triangle"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M43.072 12a8 8 0 0 1 13.856 0l29.445 51a8 8 0 0 1-6.928 12h-58.89a8 8 0 0 1-6.928-12Z"/></svg></button>
+        <button class="pixel-art experience-shape" type="button" aria-label="Animate pixel gamepad"><canvas data-art="gamepad" width="320" height="224" aria-hidden="true"></canvas></button>
       </div>
       <div class="timeline" aria-label="Experience and extracurricular activities">
         <details class="timeline-row reveal" data-alias="gdg">
@@ -454,7 +463,7 @@
       <div class="paper-patch contact-patch" data-parallax="-0.19" aria-hidden="true"></div>
       <div class="shell contact"><div class="reveal"><div class="contact-heading">
           <h2 id="contact-heading">Let's <em>connect.</em></h2>
-          <button class="paper-shape square contact-shape" data-parallax="0.18" type="button" aria-label="Spin paper square"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="13" y="13" width="74" height="74" rx="12"/></svg></button>
+        <a class="pixel-art contact-shape" href="mailto:chandrashekhar.singhal.dev@gmail.com" aria-label="Email Chandra Shekhar Singhal"><canvas data-art="letter" width="320" height="224" aria-hidden="true"></canvas></a>
         </div>
         <p>Open to software engineering internships and collaboration.</p>
         <a class="email-link" href="mailto:chandrashekhar.singhal.dev@gmail.com">chandrashekhar.singhal.dev@gmail.com <span aria-hidden="true">↗</span></a>

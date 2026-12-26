@@ -74,68 +74,36 @@ placePicker();
 desktop.addEventListener('change', placePicker);
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-const hero = document.querySelector('.hero');
-const artwork = hero.querySelector('.hero-art');
 const scrollLayers = [...document.querySelectorAll('[data-parallax]')];
 let frame = 0;
-let pointerX = 0;
-let pointerY = 0;
 
 function moveLayers() {
   frame = 0;
   // Read layout once before writing any of the offsets.
   const layers = scrollLayers.map(layer => ({ layer, bounds: layer.parentElement.getBoundingClientRect() }));
-  const bounds = artwork.getBoundingClientRect();
   for (const { layer, bounds } of layers) {
     if (bounds.bottom < 0 || bounds.top > window.innerHeight) continue;
     const distance = window.innerHeight / 2 - (bounds.top + bounds.height / 2);
     const shift = Math.max(-110, Math.min(110, distance * Number(layer.dataset.parallax)));
     layer.style.setProperty('--scroll-shift', shift + 'px');
   }
-  if (bounds.bottom < 0 || bounds.top > window.innerHeight) return;
-
-  // Limit movement to the illustration's margins, even on narrow screens.
-  const distance = Math.max(0, window.scrollY);
-  const progress = Math.min(1, distance / (distance + bounds.top + bounds.height * .55));
-  const travel = progress * bounds.width * .24;
-  artwork.style.setProperty('--travel', travel + 'px');
-  artwork.style.setProperty('--pan-x', pointerX + 'px');
-  artwork.style.setProperty('--pan-y', pointerY + 'px');
 }
 
 function scheduleLayers() {
   if (!frame) frame = requestAnimationFrame(moveLayers);
 }
 
-function followPointer(event) {
-  if (event.pointerType !== 'mouse') return;
-  const bounds = hero.getBoundingClientRect();
-  pointerX = ((event.clientX - bounds.left) / bounds.width - .5) * 28;
-  pointerY = ((event.clientY - bounds.top) / bounds.height - .5) * 20;
-  scheduleLayers();
-}
-
-function centerLayers() {
-  pointerX = 0;
-  pointerY = 0;
-  scheduleLayers();
-}
-
 function configureMotion() {
   if (reducedMotion.matches) {
     window.removeEventListener('scroll', scheduleLayers);
     window.removeEventListener('resize', scheduleLayers);
-    hero.removeEventListener('pointermove', followPointer);
-    hero.removeEventListener('pointerleave', centerLayers);
     cancelAnimationFrame(frame);
     frame = 0;
     return;
   }
   window.addEventListener('scroll', scheduleLayers, { passive: true });
   window.addEventListener('resize', scheduleLayers);
-  hero.addEventListener('pointermove', followPointer);
-  hero.addEventListener('pointerleave', centerLayers);
-  centerLayers();
+  scheduleLayers();
 }
 
 configureMotion();
@@ -266,22 +234,121 @@ for (const card of document.querySelectorAll('.project, .snapshot-item, .skill-c
   reducedMotion.addEventListener('change', clearPointer);
 }
 
+const projects = document.querySelector('.project-grid');
+const projectCards = [...projects.querySelectorAll('[data-project-card]')];
+const projectRow = matchMedia('(min-width: 991px)');
+let activeProject = 0;
+const projectSwipe = matchMedia('(max-width: 800px)');
+const projectPages = document.querySelector('.project-pages');
+// The fill animation is the clock, so a pause preserves the exact time left.
+const projectTimer = document.querySelector('.project-progress span').animate(
+  [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }],
+  { duration: 10000, fill: 'both' }
+);
+projectTimer.pause();
+projectTimer.onfinish = () => expandProject((activeProject+1)%projectCards.length);
+let projectsVisible = false;
+let hoveredProject = null;
+
+function scheduleProject() {
+  const waiting = !projectRow.matches || !projectsVisible || document.hidden ||
+    reducedMotion.matches || hoveredProject || projects.contains(document.activeElement) ||
+    projects.querySelector('.is-flipped');
+  if (waiting) projectTimer.pause();
+  else projectTimer.play();
+}
+
+function expandProject(index) {
+  if (index !== activeProject) projectTimer.currentTime = 0;
+  activeProject = index;
+  projects.dataset.active = index;
+  projectCards.forEach((card,i) => {
+    if (projectRow.matches && i!==index && card.classList.contains('is-flipped')) {
+      setCardFace(card, false);
+    }
+    card.classList.toggle('expanded', i===index);
+  });
+  scheduleProject();
+}
+
+function markProjectPage(index) {
+  for (const [i,page] of Array.from(projectPages.children).entries()) {
+    page.setAttribute('aria-current', String(i===index));
+  }
+}
+
+projectCards.forEach((card,index) => {
+  const page = document.createElement('button');
+  page.type = 'button';
+  page.setAttribute('aria-label', 'Show ' + card.querySelector('.flip-front h3').textContent);
+  page.addEventListener('click', () => {
+    projects.scrollTo({
+      left: card.offsetLeft - projectCards[0].offsetLeft,
+      behavior: reducedMotion.matches ? 'instant' : 'smooth'
+    });
+  });
+  projectPages.append(page);
+  card.addEventListener('pointerenter', event => {
+    if (event.pointerType!=='mouse' || !projectRow.matches) return;
+    hoveredProject = card;
+    if (projects.querySelector(':focus-visible')) scheduleProject();
+    else expandProject(index);
+  });
+  card.addEventListener('pointerleave', () => {
+    if (hoveredProject===card) hoveredProject = null;
+    scheduleProject();
+  });
+  card.addEventListener('focusin', () => expandProject(index));
+});
+function syncProjectPage() {
+  if (!projectSwipe.matches) return;
+  const stride = projectCards[1].offsetLeft - projectCards[0].offsetLeft;
+  const index = Math.round(projects.scrollLeft / stride);
+  if (index !== activeProject && projectCards[index]) expandProject(index);
+  markProjectPage(activeProject);
+}
+projects.addEventListener('scroll', syncProjectPage, {passive:true});
+projectSwipe.addEventListener('change', syncProjectPage);
+syncProjectPage();
+projects.addEventListener('focusout', () => queueMicrotask(scheduleProject));
+new IntersectionObserver(([entry]) => {
+  projectsVisible = entry.intersectionRatio >= .25;
+  scheduleProject();
+}, {threshold: .25}).observe(projects);
+projectRow.addEventListener('change', () => {
+  hoveredProject = null;
+  const flipped = projectCards.findIndex(card => card.classList.contains('is-flipped'));
+  expandProject(flipped<0 ? activeProject : flipped);
+});
+document.addEventListener('visibilitychange', scheduleProject);
+reducedMotion.addEventListener('change', scheduleProject);
+expandProject(0);
+
 // Both coding and project cards use the same keyboard-accessible flip behavior.
-for (const card of document.querySelectorAll('[data-stat-card], [data-project-card]')) {
+function setCardFace(card, flipped, focus = false) {
   const front = card.querySelector('.flip-front');
   const back = card.querySelector('.flip-back');
+  const next = flipped ? back : front;
+  const previous = flipped ? front : back;
+  card.classList.toggle('is-flipped', flipped);
+  next.inert = false;
+  next.removeAttribute('aria-hidden');
+  if (focus) next.querySelector('.flip-toggle').focus({ preventScroll: true });
+  previous.inert = true;
+  previous.setAttribute('aria-hidden', 'true');
+}
+
+for (const card of document.querySelectorAll('[data-stat-card], [data-project-card]')) {
   card.addEventListener('click', event => {
     if (event.target.closest('a')) return;
-    const flipped = card.classList.toggle('is-flipped');
-    const next = flipped ? back : front;
-    const previous = flipped ? front : back;
-    next.inert = false;
-    next.removeAttribute('aria-hidden');
-    if (previous.contains(document.activeElement) || event.target.closest('.flip-toggle')) {
-      next.querySelector('.flip-toggle').focus({ preventScroll: true });
+    if (card.hasAttribute('data-project-card')) {
+      const wasCompact = projectRow.matches && !card.classList.contains('expanded');
+      expandProject(projectCards.indexOf(card));
+      if (wasCompact && !event.target.closest('.flip-toggle')) return;
     }
-    previous.inert = true;
-    previous.setAttribute('aria-hidden', 'true');
+    const focus = card.contains(document.activeElement) || event.target.closest('.flip-toggle');
+    setCardFace(card, !card.classList.contains('is-flipped'), focus);
+    if (card.hasAttribute('data-project-card')) scheduleProject();
   });
 }
 
@@ -291,7 +358,7 @@ const searchDialog = document.querySelector('#search-dialog');
 const searchInput = document.querySelector('#search-input');
 const suggestions = document.querySelector('#suggestions');
 const caption = searchDialog.querySelector('.search-caption');
-const searchButton = document.querySelector('.open-search');
+const searchBar = document.querySelector('.open-search');
 const normalize = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 let searchItems = [];
 let results = [];
@@ -427,25 +494,41 @@ function suggest() {
 
 function choose(index) {
   if (!results[index]) return;
-  searchDialog.close();
+  closeSearch();
   results[index].run();
 }
 
-function openSearch() {
-  setMenu(false);
+function closeSearch() {
+  searchDialog.hidden = true;
+  searchInput.setAttribute('aria-expanded', 'false');
+  searchInput.removeAttribute('aria-activedescendant');
   searchInput.value = '';
+  searchInput.blur();
+}
+
+function openSearch() {
+  if (!searchDialog.hidden) return;
+  setMenu(false);
   searchItems = collectSearchItems();
-  searchDialog.showModal();
-  searchInput.focus();
+  searchDialog.hidden = false;
+  searchInput.setAttribute('aria-expanded', 'true');
+  searchInput.focus({preventScroll:true});
   suggest();
 }
-searchButton.addEventListener('click', openSearch);
-searchDialog.querySelector('button').addEventListener('click', () => searchDialog.close());
-searchDialog.addEventListener('click', event => {
-  if (event.target === searchDialog) searchDialog.close();
-});
+
+searchInput.addEventListener('focus', openSearch);
+searchBar.querySelector('.search-field').addEventListener('click', openSearch);
+for (const event of ['pointerdown', 'focusin']) {
+  document.addEventListener(event, e => {
+    if (!searchDialog.hidden && !searchBar.contains(e.target)) closeSearch();
+  });
+}
 searchInput.addEventListener('input', suggest);
 searchInput.addEventListener('keydown', event => {
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    closeSearch();
+  }
   if (event.key === 'Enter') {
     event.preventDefault();
     choose(activeIndex);
@@ -455,7 +538,7 @@ searchInput.addEventListener('keydown', event => {
   }
 });
 document.addEventListener('keydown', event => {
-  if (searchDialog.open || document.querySelector('#resume-dialog').open || event.isComposing || event.target.matches?.('input, textarea, [contenteditable]')) return;
+  if (!searchDialog.hidden || document.querySelector('#resume-dialog').open || event.isComposing || event.target.matches?.('input, textarea, [contenteditable]')) return;
   if (event.key === '/' || ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k')) {
     event.preventDefault();
     openSearch();

@@ -22,7 +22,7 @@ if (process.argv.includes('--snapshot')) {
         return await stats(req, res);
       }
       const file = path === '/' ? '/index.html' : path;
-      if (!['/index.html', '/assets/Chandra-Shekhar-Singhal-Resume.pdf', '/styles.css', '/photo-wheel.js', '/script.js', '/profile-stats.js', '/stats.js'].includes(file)
+      if (!['/index.html', '/assets/Chandra-Shekhar-Singhal-Resume.pdf', '/styles.css', '/photo-wheel.js', '/script.js', '/badge.js', '/profile-stats.js', '/stats.js'].includes(file)
           && !/^\/assets\/[\w-]+\.(svg|ttf|png|webp|jpg)$/.test(file)) return res.writeHead(404).end();
       const body = await readFile(new URL('.' + file, import.meta.url));
       res.setHeader('Content-Type', types[file.split('.').pop()]);
