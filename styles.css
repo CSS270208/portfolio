@@ -742,7 +742,6 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 .school-card + .school-card { background: var(--project-two); }
 .school-card h3 { font: 400 clamp(25px, 2.4vw, 34px)/1.05 var(--serif); text-wrap: balance; }
 .school-card p { font: italic 46px/1 var(--serif); color: var(--accent); margin-top: auto; }
-.school-card:hover { translate: 0 -6px; }
 .timeline { align-items: start; gap: 22px; }
 .timeline details { padding: 0; display: block; min-height: 0; }
 .timeline summary {
@@ -1188,9 +1187,6 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
   .header-actions .button-small { font-size: 11px; padding-inline: 8px; }
   .header-actions :is(.palette-toggle, .mode-toggle, .menu-toggle) { width: 39px; height: 40px; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .school-card:hover { translate: none; }
-}
 
 /* Section-local layers: paper surface, moving decor, then interactive content. */
 main > section { position: relative; isolation: isolate; }
@@ -1267,14 +1263,6 @@ main > section { position: relative; isolation: isolate; }
 
 :is(.degree, .school-card):is(:hover, :focus-visible) { border-color: color-mix(in srgb, currentColor 50%, var(--line)); }
 .school-card [data-grade] { font-variant-numeric: tabular-nums; }
-@media (prefers-reduced-motion: no-preference) {
-  .school-card:hover:not(.is-pending) {
-    translate: 0 -6px;
-    transform: perspective(1050px) rotateX(var(--pitch, 0deg)) rotateY(var(--yaw, 0deg));
-    box-shadow: 0 12px 22px color-mix(in srgb, var(--ink) 12%, transparent);
-  }
-  .school-card:active { scale: .985; translate: 0 1px; }
-}
 .institution-logo {
   display: grid;
   place-items: center;
@@ -1336,6 +1324,12 @@ main > section { position: relative; isolation: isolate; }
 .resume-sheet-front img { width: 100%; height: 100%; display: block; object-fit: contain; }
 .resume-clip { position: absolute; width: 15px; height: 42px; border: 2px solid #777b70; border-radius: 10px; top: -11px; left: 14%; rotate: -10deg; box-shadow: 1px 1px 2px #0002; }
 .resume-clip::after { content: ""; position: absolute; inset: 2px 2px 6px; border: 1px solid #777b70; border-radius: 6px; }
+/* Mark the preview control without outlining the paper stack. */
+.resume-stack:focus-visible { outline: none; }
+.resume-stack:focus-visible .resume-stack-open {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
 .resume-stack-open { position: absolute; z-index: 2; right: -20px; bottom: -18px; display: grid; place-items: center; width: 48px; aspect-ratio: 1; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-size: 24px; box-shadow: 0 4px 12px #0002; }
 @media (prefers-reduced-motion: no-preference) {
   .resume-art.is-pending .resume-sheet-back, .resume-art.is-pending .resume-sheet-middle { transform: translate(0, 0) rotate(0); }
@@ -1441,6 +1435,12 @@ html:has(#resume-dialog[open]) { overflow: hidden; }
   }
   :is(.degree, .school-card) :is(.degree-art, .institution-logo, [data-grade]) {
     transition: transform .4s var(--spring);
+  }
+  /* Keep the hover target stationary at the edges while the artwork moves. */
+  .education-cards :is(.degree, .school-card):not(.is-pending) {
+    translate: none;
+    transform: none;
+    scale: none;
   }
   .school-card:hover .institution-logo { transform: scale(1.07) rotate(-3deg); }
   :is(.degree, .school-card):is(:hover, :focus-within) [data-grade] { transform: translateY(-2px) scale(1.035); }
