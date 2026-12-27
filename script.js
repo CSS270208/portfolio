@@ -389,7 +389,7 @@ function setCardFace(card, flipped, focus = false) {
 
 for (const card of document.querySelectorAll('[data-stat-card], [data-project-card]')) {
   card.addEventListener('click', event => {
-    if (event.target.closest('a, .rating-chart')) return;
+    if (event.target.closest('a')) return;
     if (card.hasAttribute('data-project-card')) {
       const wasCompact = projectRow.matches && !card.classList.contains('expanded');
       expandProject(projectCards.indexOf(card));

@@ -110,14 +110,14 @@
       for (const animation of plot.getAnimations()) animation.finish();
     });
     slider.addEventListener('input', () => select(slider.valueAsNumber));
-    slider.addEventListener('pointermove', event => {
+    plot.addEventListener('pointermove', event => {
       if (event.pointerType !== 'mouse') return;
       const rect = plot.getBoundingClientRect();
       const position = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
       const index = Math.round(position * (points.length - 1));
       if (index !== slider.valueAsNumber) select(index);
     });
-    slider.addEventListener('pointerleave', event => {
+    plot.addEventListener('pointerleave', event => {
       if (event.pointerType === 'mouse' && !slider.matches(':focus-visible')) select(points.length - 1);
     });
 
