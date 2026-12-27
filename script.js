@@ -160,10 +160,12 @@ document.addEventListener("keydown", (event) => {
     menuToggle.focus();
   }
 });
-document.addEventListener("click", (event) => {
-  if (!mobileNav.hidden && !event.target.closest(".site-header"))
-    setMenu(false);
-});
+for (const event of ["pointerdown", "focusin"]) {
+  document.addEventListener(event, ({ target }) => {
+    if (!mobileNav.hidden && !mobileNav.contains(target) && !menuToggle.contains(target))
+      setMenu(false);
+  });
+}
 const desktop = window.matchMedia("(min-width: 801px)");
 function closePalette(restoreFocus = false) {
   palettePanel.hidden = true;

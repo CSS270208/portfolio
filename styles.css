@@ -850,7 +850,7 @@ a:focus-visible {
     padding-left: 7%;
   }
   .hero-art {
-    right: 13%;
+    width: 100%;
   }
 }
 .badge {
@@ -1406,10 +1406,6 @@ button.round-link:hover {
   .desktop-nav {
     display: none;
   }
-  .mobile-nav {
-    max-height: calc(100dvh - 76px);
-    overflow-y: auto;
-  }
   #palette-panel {
     position: fixed;
     inset: 76px 0 auto;
@@ -1452,26 +1448,35 @@ button.round-link:hover {
     display: flex;
     flex-direction: column;
     position: absolute;
-    top: 76px;
-    left: 0;
-    right: 0;
+    top: calc(100% + 6px);
+    right: 24px;
+    width: min(206px, calc(100vw - 36px));
+    max-height: calc(100dvh - 98px - env(safe-area-inset-bottom));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 6px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
     background-color: var(--paper);
-    padding: 16px 24px 26px;
-    box-shadow: 0 20px 26px #282b220f;
-    animation: menu-in 0.35s var(--ease) both;
+    box-shadow: 0 10px 28px #14102324;
+    animation: menu-in .22s var(--ease) both;
   }
   .mobile-nav a {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 16px;
-    padding: 13px 0;
-    border-bottom: 1px solid var(--line);
-    font: 400 36px/1.1 var(--serif);
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 10px;
+    font: 500 15px/1.3 var(--sans);
+  }
+  .mobile-nav a:is(:hover, :focus-visible, [aria-current]) {
+    background: var(--soft);
+    outline-offset: -2px;
   }
   .mobile-nav a span {
     color: var(--accent);
-    font: 500 23px/1 var(--sans);
+    font-size: 17px;
   }
   @keyframes menu-in {
     from {
@@ -1525,6 +1530,7 @@ button.round-link:hover {
   }
 }
 @media (max-width: 460px) {
+  .mobile-nav:not([hidden]) { right: 18px; }
   .shell {
     width: calc(100% - 36px);
   }
@@ -5019,10 +5025,7 @@ html:has(#resume-dialog[open]) {
     top: 60px;
     max-height: calc(100dvh - 72px);
   }
-  .mobile-nav:not([hidden]) {
-    top: 60px;
-    max-height: calc(100dvh - 60px);
-  }
+  .mobile-nav:not([hidden]) { max-height: calc(100dvh - 80px); }
 }
 @media (max-width: 310px) {
   .shell {
