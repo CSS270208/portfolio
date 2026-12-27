@@ -7,6 +7,59 @@ const modeToggle = document.querySelector(".mode-toggle");
 const resetPalette = picker.querySelector(".palette-reset");
 const themeColor = document.querySelector('meta[name="theme-color"]');
 
+const houseSwitches = document.querySelectorAll(".house-switch");
+for (const house of houseSwitches) {
+  const toggle = () => {
+    house.setAttribute("aria-pressed", String(house.getAttribute("aria-pressed") !== "true"));
+  };
+  house.addEventListener("click", toggle);
+  house.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    if (!event.repeat) toggle();
+  });
+}
+
+const boat = document.querySelector(".river-boat");
+const boatMotion = matchMedia("(prefers-reduced-motion: reduce)");
+let voyage;
+function updateBoatLabel() {
+  const action = voyage || boatMotion.matches ? "Sink the sailboat" : "Launch the sailboat";
+  boat.setAttribute("aria-label", action);
+  boat.title = action;
+}
+boatMotion.addEventListener("change", () => {
+  voyage?.cancel();
+  updateBoatLabel();
+});
+updateBoatLabel();
+boat.addEventListener("click", () => {
+  if (boat.classList.contains("sinking")) return;
+  if (!voyage && !boatMotion.matches) {
+    voyage = boat.animate(
+      [{ transform: "translateX(0)" }, { transform: "translateX(-230%)" }],
+      { duration: 6500, easing: "ease-in-out", iterations: 2, direction: "alternate" },
+    );
+    updateBoatLabel();
+    const dock = () => {
+      voyage = null;
+      updateBoatLabel();
+    };
+    voyage.finished.then(dock, dock);
+    return;
+  }
+  voyage?.pause();
+  boat.classList.add("sinking");
+  const dive = boat.querySelector(".sailboat").getAnimations()[0];
+  const restore = () => {
+    boat.classList.remove("sinking");
+    voyage?.play();
+  };
+  if (dive) dive.finished.then(restore, restore);
+  else setTimeout(restore, 1200);
+});
+
+let villageMode;
 function syncThemeColor() {
   themeColor.content = getComputedStyle(root)
     .getPropertyValue("--paper")
@@ -21,6 +74,10 @@ root.addEventListener("transitionend", (event) => {
 
 function syncAppearance() {
   const dark = root.dataset.mode === "dark";
+  if (villageMode !== dark) {
+    villageMode = dark;
+    for (const house of houseSwitches) house.setAttribute("aria-pressed", String(dark));
+  }
   modeToggle.setAttribute("aria-pressed", String(dark));
   modeToggle.title = dark ? "Switch to light mode" : "Switch to dark mode";
   for (const button of themeButtons) {

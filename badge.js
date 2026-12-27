@@ -61,6 +61,11 @@ function drawDust(context, dot, x, y, size, px, py, blend, progress) {
   let entranceStart;
   const entranceDelay = 550;
   const entranceDuration = 1500;
+  const landscape = document.querySelector(".hero-hills");
+  const revealLandscape = () => landscape.classList.remove("awaiting-badge");
+  // A restored scroll position can leave the badge canvas outside the viewport.
+  if (reduced.matches) revealLandscape();
+  else setTimeout(revealLandscape, entranceDelay + entranceDuration + 700);
   const mask = document.createElement("canvas");
   mask.width = 200;
   mask.height = 280;
@@ -468,6 +473,7 @@ function drawDust(context, dot, x, y, size, px, py, blend, progress) {
         paused || drag || back || elapsed !== null
           ? 1
           : Math.max(0, Math.min(1, revealTime / entranceDuration));
+      if (entrance === 1) revealLandscape();
       redrawFace = true;
     }
     if (!paused) clock += dt;

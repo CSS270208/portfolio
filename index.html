@@ -29,6 +29,16 @@
 
     <link rel="icon" href="assets/favicon.svg?v=2" type="image/svg+xml" />
     <script>
+      // Reload at the hero without overriding incoming section links or Back/Forward.
+      if (performance.getEntriesByType("navigation")[0]?.type === "reload") {
+        history.scrollRestoration = "manual";
+        if (location.hash) history.replaceState(history.state, "", location.pathname + location.search);
+        window.addEventListener("pageshow", () => requestAnimationFrame(() => {
+          window.scrollTo({ top: 0, behavior: "instant" });
+          history.scrollRestoration = "auto";
+        }), { once: true });
+      }
+
       // Apply a returning visitor’s colors before the first paint.
       try {
         const palette = localStorage.getItem("portfolio-palette");
@@ -362,63 +372,206 @@
     </header>
     <main id="main">
       <section class="hero shell" aria-labelledby="hero-heading">
-        <div class="hero-hills" aria-hidden="true">
-          <svg viewBox="0 0 240 310" fill="none">
-            <circle data-parallax="0.062" cx="70" cy="92" r="44" fill="var(--stamp)" opacity=".65"/>
-            <path data-parallax="-0.083" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-              d="M120 76q11-4 17 4 2-11 16-15m-2-21q7-3 12 2 2-7 11-10m-1 56q8-4 13 1 3-8 12-10"/>
-          </svg>
-          <span class="ridge-far" data-parallax="0.041"></span>
-          <span class="ridge-middle" data-parallax="0.009"></span>
-          <span class="ridge-right" data-parallax="0.036"></span>
-          <span class="ridge-right-near" data-parallax="-0.028"></span>
-          <span class="hill-cabin" data-parallax="-0.043">
-            <svg viewBox="0 0 120 78" fill="#292235">
-              <defs>
-                <path id="pine" d="M-2 0v-15h-12l8-15h-5l7-14h-4l8-23 8 23H4l7 14H6l8 15H2V0Z"/>
-              </defs>
-              <use href="#pine" transform="translate(-35 78) scale(.65)"/>
-              <use href="#pine" transform="translate(-16 80) scale(.94)"/>
-              <use href="#pine" transform="translate(2 78) scale(.53)"/>
-              <use href="#pine" transform="translate(18 77) scale(.72)"/>
-              <use href="#pine" transform="translate(105 86) scale(.98)"/>
-              <use href="#pine" transform="translate(126 90) scale(.73)"/>
-              <use href="#pine" transform="translate(142 94) scale(.49)"/>
-              <path d="M76 36V23h7v13"/>
-              <path d="M32 78V53l16-21 17 21v25Z" fill="#fff4de"/>
-              <path d="M64 78V53h26v25M24 56l21-27h32l20 27H61L47 37 33 56Z"/>
-              <path d="M42 78V61h10v17M45 50h5v5h-5Z"/>
-              <path d="M69 61h6v7h-6zm10 0h6v7h-6Z" fill="#ffbf69"/>
-              <path d="M79 18C68 13 94 9 79 2" fill="none" stroke="currentColor" stroke-width="2" opacity=".6"/>
-            </svg>
-          </span>
-          <span class="ridge-near" data-parallax="-0.043"></span>
-        </div>
-        <svg class="hero-sprig" aria-hidden="true" viewBox="0 0 320 245" fill="none">
-          <defs>
-            <g id="ink-leaf">
-              <path d="M0 0Q-24-24-92 4Q-43 23 0 0" fill="currentColor" opacity=".32"/>
-              <path d="M2 0Q-27-6-74 3" stroke="currentColor" stroke-width="1.3"/>
+        <div class="hero-hills awaiting-badge">
+          <svg class="day-sky" aria-hidden="true" viewBox="0 0 240 310" fill="none">
+            <circle class="setting-sun" data-parallax="0.062" cx="61" cy="91" r="48" fill="var(--stamp)" opacity=".65"/>
+            <g data-parallax="-0.083" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <g class="flock">
+                <path d="M120 76q11-4 17 4 2-11 16-15"/>
+                <path d="M151 44q7-3 12 2 2-7 11-10"/>
+                <path d="M173 92q8-4 13 1 3-8 12-10"/>
+              </g>
             </g>
-          </defs>
-          <g stroke="currentColor" stroke-linecap="round" stroke-width="2">
-            <path d="M329 34Q246 57 197 103T78 159M218 85Q168 85 128 66M269 57Q260 131 219 167"/>
-          </g>
-          <use href="#ink-leaf" transform="translate(80 159) rotate(-24) scale(.85)"/>
-          <use href="#ink-leaf" transform="translate(117 148) rotate(14) scale(.93)"/>
-          <use href="#ink-leaf" transform="translate(149 137) rotate(-60) scale(1.12)"/>
-          <use href="#ink-leaf" transform="translate(130 67) rotate(24)"/>
-          <use href="#ink-leaf" transform="translate(166 80) rotate(-11) scale(.72)"/>
-          <use href="#ink-leaf" transform="translate(209 85) rotate(51) scale(.88)"/>
-          <use href="#ink-leaf" transform="translate(221 165) rotate(-57) scale(.92)"/>
-          <use href="#ink-leaf" transform="translate(250 121) rotate(-104) scale(.81)"/>
-          <use href="#ink-leaf" transform="translate(267 74) rotate(-136) scale(1.1)"/>
-          <g fill="var(--stamp)" opacity=".8">
-            <circle cx="181" cy="126" r="6"/>
-            <circle cx="194" cy="121" r="4"/>
-            <circle cx="245" cy="62" r="5"/>
-          </g>
-        </svg>
+          </svg>
+          <svg class="night-sky" aria-hidden="true" viewBox="0 0 320 180" fill="#fff2c9">
+            <g class="stars">
+              <path id="sky-star" d="M0-6 1-1 5 0 1 1 0 6-1 1-5 0-1-1Z" transform="translate(64 69)"/>
+              <use href="#sky-star" x="179" y="-40"/>
+              <use href="#sky-star" x="42" y="46"/>
+              <circle cx="22" cy="92" r="2"/><circle cx="117" cy="36" r="2"/>
+              <circle cx="209" cy="95" r="2.5"/><circle cx="265" cy="73" r="1.7"/>
+              <circle cx="82" cy="25" r="1.5"/><circle cx="145" cy="130" r="1.8"/>
+            </g>
+            <path class="rising-moon" d="M180 32a40 40 0 1 0 20 68A42 42 0 0 1 180 32Z"/>
+          </svg>
+          <div class="village">
+            <svg viewBox="0 0 600 150" fill="var(--roof)">
+              <defs>
+                <radialGradient id="warm-spill">
+                  <stop stop-color="#fff0af" stop-opacity=".85"/>
+                  <stop offset=".42" stop-color="#ffc36a" stop-opacity=".44"/>
+                  <stop offset="1" stop-color="#ff963c" stop-opacity="0"/>
+                </radialGradient>
+                <g id="cottage">
+                  <path fill="var(--wall)" d="M3 0v-23l14-16 14 16V0Z"/>
+                  <path d="M30 0v-23L17-39h27l14 16V0ZM0-21l17-21h28l16 21H30L17-37 5-21ZM44-37v-9h5v15ZM13 0v-14h8V0Z"/>
+                  <path class="village-light" d="M35-16h6v8h-6Zm12 0h6v8h-6Z"/>
+                  <path d="M15-26h5v6h-5Z"/>
+                  <path fill="var(--tiles, var(--stamp))" d="M17-42h28l16 21H33Z"/>
+                  <path opacity=".23" d="M3-21l14-16 13 16v5L17-31 3-16Z"/>
+                  <path stroke="var(--wall)" opacity=".5" d="M33-6h22M38-16v8m12-8v8"/>
+                </g>
+                <g id="street-lamp">
+                  <g class="night-spill" fill="url(#warm-spill)">
+                    <ellipse cy="-12" rx="14" ry="19" opacity=".62"/>
+                  </g>
+                  <path d="M-1 0v-24h2V0Zm-4-29 5-5 5 5-2 7h-6Z"/>
+                  <path class="village-light" d="M-3-28h6l-1 5h-4Z"/>
+                </g>
+                <g id="villager">
+                  <ellipse rx="4" ry="1" opacity=".24"/>
+                  <path d="M-2-6h4L3 0H1L0-4-1 0h-2Z"/>
+                  <path fill="currentColor" d="M-3-5l1-6h4l1 6Z"/>
+                  <circle cy="-13" r="2.3" fill="#e7ac83"/>
+                  <path d="M-2.6-13a2.6 2.6 0 0 1 5.2 0Z"/>
+                </g>
+                <g id="valley-pine">
+                  <path d="M-1.6 0v-14h3.2V0Z"/>
+                  <path fill="var(--roof)" d="M0-44 9-23H6l7 15h-26l7-15h-3Z"/>
+                  <path fill="currentColor" opacity=".5" d="M0-44 9-23H6l7 15H0Z"/>
+                </g>
+                <clipPath id="road-cut"><path d="M190 64h220v39H190Z"/></clipPath>
+              </defs>
+              <path fill="currentColor" opacity=".16" d="M20 95 95 55 132 63 185 41 241 69 277 63 326 83 387 50 418 58 466 36 576 90 524 106 380 107 340 101 300 94 260 101 220 107H61Z"/>
+              <path fill="currentColor" opacity=".28" d="m36 94 68-25 39 6 36-13 69 27 47-10 55 10 69-23 28 6 47-18 76 41-19 12H380L300 92 220 107H54Z"/>
+              <use href="#valley-pine" transform="translate(99 95) scale(.83)"/>
+              <use href="#valley-pine" transform="translate(87 96) scale(.58)"/>
+              <use href="#valley-pine" transform="translate(427 83) scale(1.1)"/>
+              <use href="#valley-pine" transform="translate(440 85) scale(.74)"/>
+              <path fill="currentColor" opacity=".1" d="M189 127h222l-54 12 16 4-67 9-73-8 21-5Z"/>
+              <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".42">
+                <path d="M198 128h204m-151 6h48m18 0h53m-97 7h61m-26 6h14"/>
+              </g>
+              <!-- Stone arch with inset side openings and a copper rail. -->
+              <path fill-rule="evenodd" d="M190 92H410V128H368C348 85 252 85 232 128H190Z
+                M237 107V96H252Z M363 107V96H348Z"/>
+              <path fill="none" stroke="var(--wall)" opacity=".65" stroke-width="1.5"
+                d="M229 127C249 82 351 82 371 127"/>
+              <path fill="none" stroke="var(--roof)" stroke-width="1.5"
+                d="M214 86H386M230 86v7m14-7v7m14-7v7m14-7v7m14-7v7m14-7v7m14-7v7m14-7v7m14-7v7m14-7v7m14-7v7"/>
+              <g clip-path="url(#road-cut)" transform="translate(0 12)">
+                <defs><g id="valley-car">
+                  <path fill="var(--car-color, var(--roof))" d="M0 78v-4l6-2 4-5h12l5 6v5Z"/>
+                  <path class="village-light" d="M8 72l3-4h4v4Zm9 0v-4h4l3 4ZM0 74h3v2H0Z"/>
+                  <circle cx="6" cy="78" r="2"/><circle cx="22" cy="78" r="2"/>
+                </g></defs>
+                <use href="#valley-car" class="valley-car"/>
+                <g transform="translate(600 2) scale(-1 1)">
+                  <use href="#valley-car" class="valley-car second-car"/>
+                </g>
+              </g>
+              <path stroke="var(--stamp)" stroke-width="2" d="M203 93H397"/>
+              <g class="house-switch" data-home="tower" role="button" tabindex="0" aria-pressed="false" aria-label="Clock tower lights" transform="translate(152 102)">
+                <path fill="var(--wall)" d="M0 0v-67h26V0Z"/>
+                <path d="M-4-65 13-96l17 31ZM0-40h26v4H0ZM9 0v-19h8V0Z"/>
+                <circle cx="13" cy="-52" r="9"/>
+                <circle class="village-light" cx="13" cy="-52" r="7"/>
+                <path stroke="var(--roof)" stroke-width="1.6" fill="none" d="M13-57v5l4 2"/>
+              </g>
+              <g class="house-switch" data-home="west" role="button" tabindex="0" aria-pressed="false" aria-label="West cottage lights" transform="translate(107 99) scale(0.85)"><use href="#cottage"/></g>
+              <g class="house-switch" data-home="riverside" role="button" tabindex="0" aria-pressed="false" aria-label="West bridge cottage lights" transform="translate(174 105) scale(0.79)"><use href="#cottage"/></g>
+              <g class="house-switch" data-home="east" role="button" tabindex="0" aria-pressed="false" aria-label="East cottage lights" transform="translate(445 96) scale(0.97)"><use href="#cottage"/></g>
+              <g class="house-switch" data-home="market" role="button" tabindex="0" aria-pressed="false" aria-label="Market cottage lights" transform="translate(414 101) scale(0.83)"><use href="#cottage"/></g>
+              <g class="house-switch" data-home="bridge" role="button" tabindex="0" aria-pressed="false" aria-label="Bridge cottage lights" transform="translate(382 107) scale(0.72)"><use href="#cottage"/></g>
+              <g class="night-spill" fill="url(#warm-spill)">
+                <ellipse cx="230" cy="92" rx="21" ry="5"/>
+                <ellipse cx="276" cy="92" rx="21" ry="5"/>
+                <ellipse cx="324" cy="92" rx="21" ry="5"/>
+                <ellipse cx="370" cy="92" rx="21" ry="5"/>
+              </g>
+              <use href="#street-lamp" x="230" y="93"/>
+              <use href="#street-lamp" x="276" y="93"/>
+              <use href="#street-lamp" x="324" y="93"/>
+              <use href="#street-lamp" x="370" y="93"/>
+              <path fill="var(--bank)" d="m0 77 84 10 51 5 29 7 58 5 16 14-51 10-55-6-46 3-86-12Zm600-5-98 13-37 6-39 8-44 6-22 14 55 8 54-6 43 3 88-15Z"/>
+              <g fill="url(#warm-spill)" pointer-events="none" aria-hidden="true">
+                <ellipse class="pool-tower" cx="165" cy="100" rx="22" ry="8"/>
+                <ellipse class="pool-west" cx="144" cy="96" rx="22" ry="8"/>
+                <ellipse class="pool-riverside" cx="209" cy="105" rx="22" ry="8"/>
+                <ellipse class="pool-east" cx="487" cy="90" rx="22" ry="8"/>
+                <ellipse class="pool-market" cx="450" cy="99" rx="22" ry="8"/>
+                <ellipse class="pool-bridge" cx="414" cy="105" rx="22" ry="8"/>
+                <ellipse class="night-spill" cx="359" cy="126" rx="19" ry="6"/>
+                <ellipse class="night-spill" cx="359" cy="134" rx="6" ry="9" opacity=".4"/>
+              </g>
+              <g aria-hidden="true" transform="translate(353 126)">
+                <path d="M0-3h41v4H0Zm4-6h3v17H4Zm14 0h3v15h-3Zm15 0h3v13h-3Z"/>
+                <path stroke="var(--stamp)" stroke-width="1.5" d="M0-3h41M3-8h5m9 0h5m10 0h5"/>
+                <path fill="none" stroke="var(--roof)" d="M6-7q6 6 13 0 7 6 15 0"/>
+                <circle class="village-light" cx="5.5" cy="-11" r="2.5"/>
+              </g>
+              <g transform="translate(220 118) scale(.85)" aria-hidden="true">
+                <ellipse class="fire-spill" fill="url(#warm-spill)" rx="30" ry="10"/>
+                <ellipse rx="16" ry="3" opacity=".28"/>
+                <g class="camp-flame">
+                  <path fill="#ed602f" d="M-8-4Q-12-10-6-17l1 6Q1-16-1-25 6-20 5-12l3-4Q14-2 0-2Z"/>
+                  <path fill="#ffda70" d="M-4-4Q-6-9 0-15 1-10 4-9Q7-2-4-4Z"/>
+                </g>
+                <g fill="#ffab49"><circle class="ember" cx="-4" cy="-20" r="1.4"/><circle class="ember" cx="4" cy="-22" r="1"/></g>
+                <path stroke="var(--roof)" stroke-linecap="round" stroke-width="3" d="m-9 0 18-4M-9-4 9 0"/>
+              </g>
+              <g aria-hidden="true" pointer-events="none">
+                <use href="#villager" x="184" y="117" color="#a24439"/>
+                <use href="#villager" transform="translate(193 118) scale(.78)" color="#e8ad45"/>
+                <use href="#villager" x="379" y="123" color="#388484"/>
+                <use href="#villager" x="435" y="111" color="#b45437"/>
+                <use href="#villager" transform="translate(444 111) scale(.9)" color="#375679"/>
+              </g>
+              <use href="#valley-pine" transform="translate(389 119) scale(.55)"/>
+            </svg>
+            <button class="river-boat" type="button" aria-label="Launch the sailboat">
+              <svg viewBox="0 0 48 38" aria-hidden="true">
+                <g class="sailboat">
+                  <path stroke="var(--roof)" stroke-width="2" d="M23 30V2"/>
+                  <path fill="var(--stamp)" d="M20 4 5 26h15Z"/>
+                  <path fill="var(--wall)" stroke="var(--roof)" d="M26 9 39 26H26Z"/>
+                  <path fill="var(--roof)" d="M1 29h46l-9 8H9Z"/>
+                  <path stroke="var(--stamp)" stroke-width="2" d="M7 32h34"/>
+                </g>
+                <g class="bubbles" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <circle cx="15" cy="32" r="3"/><circle cx="26" cy="28" r="2"/><circle cx="34" cy="34" r="2"/>
+                </g>
+              </svg>
+            </button>
+          </div>
+          <div class="mountain-left">
+            <span class="ridge-far" data-parallax="0.041"></span>
+            <span class="ridge-middle" data-parallax="0.009"></span>
+            <span class="hill-cabin" data-parallax="-0.043">
+              <svg class="house-switch" role="button" tabindex="0" aria-pressed="false" aria-label="Hillside cabin lights" viewBox="0 0 120 78" fill="#292235">
+                <rect x="-8" y="-38" width="136" height="140" fill="transparent"/>
+                <path d="M76 36V23h7v13"/>
+                <path d="M32 78V53l16-21 17 21v25Z" fill="var(--cabin-wall, #fff4de)"/>
+                <path d="M64 78V53h26v25M24 56l21-27h32l20 27H61L47 37 33 56Z"/>
+                <path d="M42 78V61h10v17M45 50h5v5h-5Z"/>
+                <path class="village-light" d="M69 61h6v7h-6zm10 0h6v7h-6Z" fill="#ffbf69"/>
+                <path d="M79 18C68 13 94 9 79 2" fill="none" stroke="currentColor" stroke-width="2" opacity=".6"/>
+              </svg>
+            </span>
+            <span class="hillside-pines" aria-hidden="true" data-parallax="-0.043">
+              <svg style="left:11%; bottom:45%; width:13%" viewBox="-14 -44 28 44"><use href="#valley-pine"/></svg>
+              <svg style="left:19%; bottom:40%; width:9%" viewBox="-14 -44 28 44"><use href="#valley-pine"/></svg>
+              <svg style="left:32%; bottom:35%; width:11%" viewBox="-14 -44 28 44"><use href="#valley-pine"/></svg>
+              <svg style="left:62%; bottom:27%; width:8%" viewBox="-14 -44 28 44"><use href="#valley-pine"/></svg>
+              <svg style="left:69%; bottom:26%; width:6%" viewBox="-14 -44 28 44"><use href="#valley-pine"/></svg>
+            </span>
+            <span class="ridge-near" data-parallax="-0.043"></span>
+          </div>
+          <div class="mountain-right">
+            <span class="ridge-right" data-parallax="0.036"></span>
+            <span class="ridge-house" data-parallax="-0.028">
+              <svg class="house-switch" role="button" tabindex="0" aria-pressed="false" aria-label="Summit cottage lights" viewBox="0 0 61 46" fill="var(--roof)"><rect x="-20" y="-30" width="101" height="98" fill="transparent"/><use href="#cottage" y="46"/></svg>
+            </span>
+            <span class="hillside-pines" aria-hidden="true" data-parallax="-0.028">
+              <svg style="left:36%; bottom:33%; width:8%" viewBox="-14 -44 28 44"><use href="#valley-pine"/></svg>
+              <svg style="left:44%; bottom:31%; width:12%" viewBox="-14 -44 28 44"><use href="#valley-pine"/></svg>
+              <svg style="left:52%; bottom:36%; width:7%" viewBox="-14 -44 28 44"><use href="#valley-pine"/></svg>
+              <svg style="left:91%; bottom:54%; width:10%" viewBox="-14 -44 28 44"><use href="#valley-pine"/></svg>
+              <svg style="left:97%; bottom:61%; width:7%" viewBox="-14 -44 28 44"><use href="#valley-pine"/></svg>
+            </span>
+            <span class="ridge-right-near" data-parallax="-0.028"></span>
+          </div>
+        </div>
         <div class="hero-copy">
           <h1 id="hero-heading" aria-label="Chandra Shekhar Singhal">
             <span class="name-text" aria-hidden="true">Chandra Shekhar </span><span class="name-ending" aria-hidden="true"><span class="name-text">Singhal</span><span class="name-dot">.</span>
@@ -544,95 +697,6 @@
           </div>
         </div>
         <div class="snapshot">
-          <article
-            class="snapshot-item total-card reveal"
-            data-stat-card="total"
-          >
-            <div class="card-surface">
-              <div class="flip-inner">
-                <div class="flip-face flip-front">
-                  <h3>Problems solved</h3>
-                  <div class="rating-block total-hero">
-                    <div>
-                      <span class="snapshot-value" data-stat="total">—</span>
-                    </div>
-                    <span class="stat-distinction">Across all platforms</span>
-                    <img
-                      class="milestone-art"
-                      src="assets/laptop.svg"
-                      alt=""
-                      data-parallax="0.025"
-                    />
-                  </div>
-                  <dl class="stat-front-facts">
-                    <div>
-                      <dt>Platforms</dt>
-                      <dd data-stat="total.platforms">—</dd>
-                    </div>
-                    <div>
-                      <dt>Contests</dt>
-                      <dd data-stat="total.contests">—</dd>
-                    </div>
-                  </dl>
-                  <button
-                    class="flip-toggle"
-                    type="button"
-                    aria-label="Show problem count by platform"
-                  >
-                    By platform <span aria-hidden="true">↻</span>
-                  </button>
-                </div>
-                <div class="flip-face flip-back" inert aria-hidden="true">
-                  <div class="platform-heading">
-                    <h3>Across platforms</h3>
-                    <img src="assets/notes.svg" alt="" />
-                  </div>
-                  <div class="total-breakdown">
-                    <dl class="total-platforms">
-                      <div>
-                        <dt>LeetCode</dt>
-                        <dd data-stat="leetcode.solved">—</dd>
-                      </div>
-                      <div>
-                        <dt>CodeChef</dt>
-                        <dd data-stat="codechef.solved">—</dd>
-                      </div>
-                      <div>
-                        <dt>Codeforces</dt>
-                        <dd data-stat="codeforces.solved">—</dd>
-                      </div>
-                      <div>
-                        <dt>GeeksforGeeks</dt>
-                        <dd data-stat="geeksforgeeks.solved">—</dd>
-                      </div>
-                      <div>
-                        <dt>HackerRank*</dt>
-                        <dd data-stat="hackerrank.solved">—</dd>
-                      </div>
-                      <div>
-                        <dt>Code360</dt>
-                        <dd data-stat="code360.solved">—</dd>
-                      </div>
-                      <div class="cses-row">
-                        <dt><a href="https://cses.fi/user/533399" target="_blank" rel="noopener noreferrer">CSES · CSS27 ↗</a></dt>
-                        <dd><span data-stat="cses.submissions">—</span> submissions</dd>
-                      </div>
-                    </dl>
-                    <p class="total-source">
-                      *HackerRank badge challenge counts.
-                    </p>
-                  </div>
-                  <button
-                    class="flip-toggle"
-                    type="button"
-                    aria-label="Return to total problems solved"
-                  >
-                    Back to overview <span aria-hidden="true">↻</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-          </article>
           <article class="snapshot-item reveal" data-stat-card="leetcode">
             <div class="card-surface">
               <div class="flip-inner">
@@ -803,6 +867,95 @@
                     type="button"
                     aria-label="Return to CodeChef overview"
                   ></button>
+                </div>
+              </div>
+            </div>
+          </article>
+          <article
+            class="snapshot-item total-card reveal"
+            data-stat-card="total"
+          >
+            <div class="card-surface">
+              <div class="flip-inner">
+                <div class="flip-face flip-front">
+                  <h3>Problems solved</h3>
+                  <div class="rating-block total-hero">
+                    <div>
+                      <span class="snapshot-value" data-stat="total">—</span>
+                    </div>
+                    <span class="stat-distinction">Across all platforms</span>
+                    <img
+                      class="milestone-art"
+                      src="assets/laptop.svg"
+                      alt=""
+                      data-parallax="0.025"
+                    />
+                  </div>
+                  <dl class="stat-front-facts">
+                    <div>
+                      <dt>Platforms</dt>
+                      <dd data-stat="total.platforms">—</dd>
+                    </div>
+                    <div>
+                      <dt>Contests</dt>
+                      <dd data-stat="total.contests">—</dd>
+                    </div>
+                  </dl>
+                  <button
+                    class="flip-toggle"
+                    type="button"
+                    aria-label="Show problem count by platform"
+                  >
+                    By platform <span aria-hidden="true">↻</span>
+                  </button>
+                </div>
+                <div class="flip-face flip-back" inert aria-hidden="true">
+                  <div class="platform-heading">
+                    <h3>Across platforms</h3>
+                    <img src="assets/notes.svg" alt="" />
+                  </div>
+                  <div class="total-breakdown">
+                    <dl class="total-platforms">
+                      <div>
+                        <dt>LeetCode</dt>
+                        <dd data-stat="leetcode.solved">—</dd>
+                      </div>
+                      <div>
+                        <dt>CodeChef</dt>
+                        <dd data-stat="codechef.solved">—</dd>
+                      </div>
+                      <div>
+                        <dt>Codeforces</dt>
+                        <dd data-stat="codeforces.solved">—</dd>
+                      </div>
+                      <div>
+                        <dt>GeeksforGeeks</dt>
+                        <dd data-stat="geeksforgeeks.solved">—</dd>
+                      </div>
+                      <div>
+                        <dt>HackerRank*</dt>
+                        <dd data-stat="hackerrank.solved">—</dd>
+                      </div>
+                      <div>
+                        <dt>Code360</dt>
+                        <dd data-stat="code360.solved">—</dd>
+                      </div>
+                      <div class="cses-row">
+                        <dt><a href="https://cses.fi/user/533399" target="_blank" rel="noopener noreferrer">CSES · CSS27 ↗</a></dt>
+                        <dd><span data-stat="cses.submissions">—</span> submissions</dd>
+                      </div>
+                    </dl>
+                    <p class="total-source">
+                      *HackerRank badge challenge counts.
+                    </p>
+                  </div>
+                  <button
+                    class="flip-toggle"
+                    type="button"
+                    aria-label="Return to total problems solved"
+                  >
+                    Back to overview <span aria-hidden="true">↻</span>
+                  </button>
                 </div>
               </div>
             </div>
