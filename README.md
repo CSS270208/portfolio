@@ -34,7 +34,7 @@ Run `node --test tests/*.test.mjs` to check the stats service, wheel geometry an
 
 ## Color directions
 
-The header’s moon and sun button switches between light and dark paper. The palette swatches sit beside it on desktop and inside the menu on smaller screens. Light Moss is the default. The page restores mode and palette independently from local storage before the first paint.
+The header’s moon and sun button switches between light and dark paper. The palette swatches sit beside it on desktop and inside the menu on smaller screens. Violet on white is the default. The page restores mode and palette independently from local storage before the first paint.
 
 | Palette | Light paper | Light accent | Dark paper | Dark accent |
 | --- | --- | --- | --- | --- |

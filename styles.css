@@ -63,7 +63,7 @@
 :root[data-mode='dark'] {
   color-scheme: dark;
   --paper: #171d19;
-  --ink: #f5eedf;
+  --ink: #f7f5fa;
   --muted: #c5c8ba;
   --accent: #c0d397;
   --on-accent: #192116;
@@ -377,7 +377,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 .mock-button { margin-top: 10%; font-size: clamp(6px, 2.5cqw, 11px); background: #92583e; color: #fff9ef; padding: 5% 2%; text-align: center; border-radius: 20px; }
 .visual-link, .round-link { display: grid; place-items: center; width: 46px; height: 46px; border: 1px solid var(--line); font-size: 24px; line-height: 1; border-radius: 50%; background: var(--paper); color: var(--accent); transition: transform .5s var(--spring), background-color .35s, color .35s; }
 .visual-link { position: absolute; bottom: 17px; right: 17px; border-color: transparent; }
-.project:is(:hover, :focus-visible) .visual-link, .timeline-row:is(:hover, :focus-visible) .round-link, button.round-link:hover { transform: rotate(-10deg) scale(1.12); background: var(--accent); color: var(--on-accent); }
+.project:is(:hover, :focus-visible) .visual-link, .card-target:is(:hover, :focus-visible) .round-link, .timeline-row:is(:hover, :focus-visible) .round-link, button.round-link:hover { transform: rotate(-10deg) scale(1.12); background: var(--accent); color: var(--on-accent); }
 .project-meta { display: flex; justify-content: space-between; gap: 10px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); font-size: 10px; font-weight: 600; margin-top: 19px; }
 .project h3 { font: 400 clamp(32px, 4vw, 47px)/1.05 var(--serif); letter-spacing: -.02em; margin-top: 11px; }
 .project:is(:hover, :focus-visible) h3 { color: var(--accent); }
@@ -549,16 +549,10 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 }
 .reveal.is-pending { opacity: 0; transform: translateY(38px) scale(.97); }
 .reveal:focus-within { opacity: 1; transform: none; }
-@media (prefers-reduced-motion: no-preference) {
-  .snapshot-item:hover, .project:hover, .skill-card:hover, .timeline-row:hover {
-    translate: 0 -10px;
-    box-shadow: 0 16px 28px color-mix(in srgb, var(--ink) 14%, transparent);
-  }
-}
 @media (max-width: 800px) {
   .about { grid-template-columns: 1fr; gap: 25px; }
   .skills-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .skill-card:last-child { grid-column: 1 / -1; }
+  .skills-grid .card-target:last-child { grid-column: 1 / -1; }
 }
 @media (max-width: 560px) {
   .project-details { padding: 18px; }
@@ -569,7 +563,6 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 }
 @media (prefers-reduced-motion: reduce) {
   .reveal, .reveal.is-pending { opacity: 1; transform: none; transition: none !important; }
-  .snapshot-item:hover, .project:hover, .skill-card:hover, .timeline-row:hover { translate: none; }
 }
 
 .coding { padding-top: 26px; }
@@ -713,10 +706,10 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 .about-copy p { max-width: 480px; }
 .skills-grid { grid-template-columns: 1.3fr .85fr .85fr; align-items: end; }
 .skill-card { --surface: var(--paper); min-height: 210px; }
-.skill-card:first-child { min-height: 280px; display: flex; flex-direction: column; justify-content: end; }
-.skill-card:first-child .skill-symbol { font-size: 76px; }
-.skill-card:nth-child(2) { min-height: 245px; --surface: var(--project-one); }
-.skill-card:nth-child(3) { --surface: var(--project-two); }
+.skills-grid .card-target:first-child .skill-card { min-height: 280px; display: flex; flex-direction: column; justify-content: end; }
+.skills-grid .card-target:first-child .skill-card .skill-symbol { font-size: 76px; }
+.skills-grid .card-target:nth-child(2) .skill-card { min-height: 245px; --surface: var(--project-one); }
+.skills-grid .card-target:nth-child(3) .skill-card { --surface: var(--project-two); }
 .education, .experience { padding-block: clamp(60px, 7vw, 110px); }
 .education {
   display: grid;
@@ -739,7 +732,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 .education-cards, .school-grid { display: grid; gap: 16px; }
 .school-grid, .timeline { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .school-card { padding: clamp(18px, 2vw, 28px); border-radius: 11px; border: 1px solid var(--line); background: var(--soft); display: flex; flex-direction: column; gap: 12px; }
-.school-card + .school-card { background: var(--project-two); }
+.school-grid .card-target:last-child .school-card { background: var(--project-two); }
 .school-card h3 { font: 400 clamp(25px, 2.4vw, 34px)/1.05 var(--serif); text-wrap: balance; }
 .school-card p { font: italic 46px/1 var(--serif); color: var(--accent); margin-top: auto; }
 .timeline { align-items: start; gap: 22px; }
@@ -755,9 +748,9 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
   border-radius: inherit;
 }
 .timeline summary::-webkit-details-marker { display: none; }
-.timeline details:first-child { --surface: var(--project-two); }
-.timeline details:nth-child(2) { --surface: var(--soft); }
-.timeline details:nth-child(3) { --surface: var(--project-one); }
+.timeline .card-target:first-child details { --surface: var(--project-two); }
+.timeline .card-target:nth-child(2) details { --surface: var(--soft); }
+.timeline .card-target:nth-child(3) details { --surface: var(--project-one); }
 .timeline .timeline-date { grid-column: 2; }
 .timeline .round-link { grid-area: 1 / 3 / 4 / 4; align-self: center; }
 .timeline details[open] .round-link { transform: rotate(45deg); }
@@ -776,13 +769,9 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 }
 @media (prefers-reduced-motion: no-preference) {
   .degree-art, .role-art { transition: transform .55s var(--spring); }
-  .timeline-row:is(:hover, :focus-visible) :is(.role-art, .degree-art) {
+  .card-target:is(:hover, :focus-visible) .degree-art,
+  .card-target:is(:hover, :focus-within) .role-art {
     transform: rotate(-10deg) scale(1.13);
-  }
-  :is(.project, .timeline-row, .skill-card, .snapshot-item):hover:not(.is-pending) {
-    transform: perspective(1050px) rotateX(var(--pitch, 0deg)) rotateY(var(--yaw, 0deg));
-    transition-delay: 0s;
-    transition-duration: .5s, .16s, .4s, .3s, .4s, .35s, .35s;
   }
 }
 @media (max-width: 800px) {
@@ -1039,11 +1028,13 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 
 [data-mode='dark'] .photo-slot { background: #ece4d3; border-color: #c1b5a0; box-shadow: 0 7px 22px #05060366; }
 [data-mode='dark'] .snapshot-item:nth-child(2), [data-mode='dark'] .degree {
-  --surface: color-mix(in srgb, var(--accent) 25%, var(--paper));
+  --surface: color-mix(in srgb, var(--accent) 20%, var(--paper));
   --on-accent: var(--ink);
 }
+[data-mode='dark'] .snapshot-item:nth-child(2) .snapshot-value { color: var(--accent); }
+[data-mode='dark'] .degree-results strong { color: var(--accent); }
 .degree .round-link { border-color: currentColor; }
-.degree:is(:hover, :focus-visible) .round-link { background-color: var(--paper); color: var(--accent); }
+.card-target:is(:hover, :focus-visible) .degree .round-link { background-color: var(--paper); color: var(--accent); }
 
 @media(max-width: 1100px) {
   .desktop-nav { gap: clamp(13px, 2vw, 22px); margin-right: 0; }
@@ -1066,14 +1057,15 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
   .about { grid-template-columns: 1fr; }
   .about-copy { padding: 0; border: 0; }
   .skills-grid { grid-template-columns: 1fr 1fr; align-items: stretch; }
-  .skill-card:first-child { grid-column: 1 / -1; min-height: 200px; }
-  .skill-card:last-child { grid-column: auto; }
+  .skills-grid .card-target:first-child { grid-column: 1 / -1; }
+  .skills-grid .card-target:first-child .skill-card { min-height: 200px; }
+  .skills-grid .card-target:last-child { grid-column: auto; }
 }
 @media(max-width: 560px) {
   .project:last-child { margin-left: 0; }
   .skills-grid, .timeline { grid-template-columns: 1fr; }
-  .skill-card:nth-child(n) { min-height: 160px; grid-column: auto; }
-  .skill-card:first-child .skill-symbol { font-size: 54px; }
+  .skills-grid .card-target:nth-child(n) .skill-card { min-height: 160px; }
+  .skills-grid .card-target:first-child .skill-card .skill-symbol { font-size: 54px; }
 }
 @media(prefers-reduced-motion: reduce) {
   .paper-patch, .paper-shape[data-parallax], .milestone-art { translate: none; }
@@ -1085,9 +1077,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 .contact-links a:is(:hover, :focus-visible) span, .mobile-nav a:active span { transform: translate(3px, -3px); }
 @media (prefers-reduced-motion: no-preference) {
   .photo-stage:has(.photo-turn:is(:hover, :focus-visible, .dragging)) .photo-slot { rotate: .9deg; }
-  :is(.project, .timeline-row, .skill-card, .snapshot-item, .contact-links a):active { scale: .985; translate: 0 2px; }
-  :is(.project, .timeline-row, a.snapshot-item):focus-visible { translate: 0 -9px; }
-  .skill-card:is(:hover, :active) .skill-symbol { transform: rotate(-6deg) scale(1.08); transform-origin: left center; }
+  .contact-links a:active { scale: .985; translate: 0 2px; }
+  .card-target:is(:hover, :active) .skill-symbol { transform: rotate(-6deg) scale(1.08); transform-origin: left center; }
   .photo-stage:has(.photo-turn:hover) [data-position="0"] { box-shadow: 0 22px 38px #24180840; }
 }
 
@@ -1203,6 +1194,9 @@ main > section { position: relative; isolation: isolate; }
 .experience { padding-bottom: clamp(50px, 6vw, 85px); }
 .education { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(24px, 5vw, 70px); padding-block: clamp(44px, 6vw, 76px); }
 .education-cards { gap: 10px; min-width: 0; }
+.card-target, .card-surface { display: grid; min-width: 0; }
+.card-surface { perspective: var(--flip-perspective); }
+.timeline .card-target { align-items: start; }
 .degree { min-height: 0; padding: clamp(18px, 2.4vw, 30px); gap: 16px; }
 .degree h3 { font-size: clamp(32px, 3.4vw, 46px); }
 .degree-art { width: clamp(52px, 12%, 85px); }
@@ -1261,7 +1255,7 @@ main > section { position: relative; isolation: isolate; }
 }
 
 
-:is(.degree, .school-card):is(:hover, :focus-visible) { border-color: color-mix(in srgb, currentColor 50%, var(--line)); }
+.card-target:is(:hover, :focus-visible) > :is(.degree, .school-card, .skill-card, .timeline-row) { border-color: color-mix(in srgb, currentColor 50%, var(--line)); }
 .school-card [data-grade] { font-variant-numeric: tabular-nums; }
 .institution-logo {
   display: grid;
@@ -1286,11 +1280,6 @@ main > section { position: relative; isolation: isolate; }
   .school-card [data-grade] { font-size: 27px; }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  :is(.degree, .snapshot-item):hover:not(.is-pending) {
-    box-shadow: 0 12px 24px color-mix(in srgb, var(--ink) 14%, transparent);
-  }
-}
 
 /* Résumé document presentation */
 .resume {
@@ -1387,8 +1376,8 @@ html:has(#resume-dialog[open]) { overflow: hidden; }
 .about-copy h2 { margin-bottom: 22px; }
 .about-copy p { margin-bottom: 12px; }
 .skill-card { min-height: 174px; padding: 21px; }
-.skill-card:first-child { min-height: 224px; }
-.skill-card:nth-child(2) { min-height: 198px; }
+.skills-grid .card-target:first-child .skill-card { min-height: 224px; }
+.skills-grid .card-target:nth-child(2) .skill-card { min-height: 198px; }
 .skill-symbol { margin-bottom: 16px; }
 .skill-card h3 { margin-bottom: 12px; }
 .education { gap: clamp(22px, 4vw, 55px); }
@@ -1401,7 +1390,7 @@ html:has(#resume-dialog[open]) { overflow: hidden; }
 
 @media (max-width: 800px) {
   .project:last-child { margin-top: 0; }
-  .skill-card:first-child { min-height: 180px; }
+  .skills-grid .card-target:first-child .skill-card { min-height: 180px; }
   .about { row-gap: 22px; }
   .resume-stack { width: min(54%, 230px); }
   .resume-art { min-height: 320px; }
@@ -1413,7 +1402,7 @@ html:has(#resume-dialog[open]) { overflow: hidden; }
   .section-spacing, .work, .about.section-spacing,
   .experience, .education, .resume, .contact { padding-block: 35px; }
   .project-details, .project:last-child .project-details { padding: 16px 17px 19px; }
-  .skill-card:nth-child(n) { min-height: 142px; }
+  .skills-grid .card-target:nth-child(n) .skill-card { min-height: 142px; }
   .resume-art { min-height: 292px; }
 }
 
@@ -1421,34 +1410,36 @@ html:has(#resume-dialog[open]) { overflow: hidden; }
 :is(.snapshot-item, .project, .skill-card, .timeline-row, .school-card):is(:hover, :focus-within) {
   border-color: color-mix(in srgb, var(--accent) 62%, var(--line));
 }
-.degree:is(:hover, :focus-visible) {
+.card-target:is(:hover, :focus-visible) .degree {
   border-color: color-mix(in srgb, var(--on-accent) 60%, var(--accent));
 }
 @media (prefers-reduced-motion: no-preference) {
-  :is(.snapshot-item, .project, .skill-card, .timeline-row, .school-card):is(:hover, :focus-within):not(.is-pending) {
-    position: relative;
-    z-index: 3;
-    translate: 0 -5px;
-    box-shadow: 0 12px 26px color-mix(in srgb, var(--ink) 17%, transparent),
-                0 2px 5px color-mix(in srgb, var(--ink) 8%, transparent);
-    transition-delay: 0s;
-  }
   :is(.degree, .school-card) :is(.degree-art, .institution-logo, [data-grade]) {
     transition: transform .4s var(--spring);
   }
-  /* Keep the hover target stationary at the edges while the artwork moves. */
-  .education-cards :is(.degree, .school-card):not(.is-pending) {
-    translate: none;
-    transform: none;
-    scale: none;
+  /* The outer target stays in place while the card lifts and tilts. */
+  .card-target > :is(.degree, .school-card, .skill-card, .timeline-row) {
+    transition: transform .5s var(--spring), box-shadow .4s var(--ease), border-color .4s;
   }
-  .school-card:hover .institution-logo { transform: scale(1.07) rotate(-3deg); }
-  :is(.degree, .school-card):is(:hover, :focus-within) [data-grade] { transform: translateY(-2px) scale(1.035); }
-  :is(.snapshot-item, .project, .skill-card, .timeline-row, .school-card):active:not(.is-pending) {
-    translate: 0 1px;
-    scale: .987;
-    box-shadow: 0 3px 8px color-mix(in srgb, var(--ink) 10%, transparent);
+  .card-target:is(:hover, :focus-within):not(.is-pending) > :is(.degree, .school-card, .skill-card, .timeline-row),
+  :is(.snapshot-item, .project-card):is(:hover, :focus-within):not(.is-pending) .card-surface {
+    transform: perspective(1050px) translateY(-5.4px) rotateX(var(--pitch, 0deg)) rotateY(var(--yaw, 0deg));
   }
+  .card-target:is(:hover, :focus-within):not(.is-pending) > :is(.degree, .school-card, .skill-card, .timeline-row) {
+    box-shadow: 0 12px 26px color-mix(in srgb, var(--ink) 17%, transparent),
+                0 2px 5px color-mix(in srgb, var(--ink) 8%, transparent);
+  }
+  :is(.snapshot-item, .project-card) .card-surface {
+    transition: transform .5s var(--spring);
+  }
+  :is(.snapshot-item, .project-card):active:not(.is-pending) .card-surface {
+    transform: translateY(1px) scale(.987);
+  }
+  .card-target:active:not(.is-pending) > :is(.degree, .school-card, .skill-card, .timeline-row) {
+    transform: translateY(1px) scale(.987);
+  }
+  .card-target:hover .institution-logo { transform: scale(1.07) rotate(-3deg); }
+  .card-target:is(:hover, :focus-visible) [data-grade] { transform: translateY(-2px) scale(1.035); }
 }
 .snapshot-item:not([href]) { cursor: default; }
 .total-source { color: var(--muted); line-height: 1.4; }
@@ -1467,7 +1458,7 @@ html:has(#resume-dialog[open]) { overflow: hidden; }
   border: 0;
   background: transparent;
   overflow: visible;
-  perspective: 3100px;
+  --flip-perspective: 3100px;
   cursor: pointer;
 }
 @property --flip-angle {
@@ -1718,7 +1709,7 @@ html:has(#resume-dialog[open]) { overflow: hidden; }
 .project-grid .project-card {
   display: grid; grid-template-columns: minmax(0,1fr); margin: 0;
   border: 0; background: transparent; overflow: visible; cursor: pointer;
-  perspective: 4800px;
+  --flip-perspective: 4800px;
 }
 .project-card .flip-inner { min-height: 0; }
 .project-card .flip-face { padding: 0; gap: 0; justify-content: flex-start; background: var(--paper); }
@@ -1834,7 +1825,7 @@ html:has(#resume-dialog[open]) { overflow: hidden; }
     transition: opacity .28s ease-out;
   }
   .snapshot-item[data-pointer-shine] .flip-face::after,
-  :is(.skill-card, .timeline-row, .school-card)[data-pointer-shine]::after,
+  .card-target[data-pointer-shine] > :is(.degree, .school-card, .skill-card, .timeline-row)::after,
   .resume-stack[data-pointer-shine] .resume-sheet-front::after {
     opacity: .55;
     transition-duration: .065s;
@@ -1846,7 +1837,7 @@ html:has(#resume-dialog[open]) { overflow: hidden; }
     --shine-halo: color-mix(in srgb, color-mix(in srgb, var(--surface, var(--paper)) 65%, var(--ink)) 16%, transparent);
   }
   .school-card { --surface: var(--soft); }
-  .school-card + .school-card { --surface: var(--project-two); }
+  .school-grid .card-target:last-child .school-card { --surface: var(--project-two); }
   :is(.snapshot-item:nth-child(2), .degree) {
     --shine-core: color-mix(in srgb, var(--paper) 24%, transparent);
     --shine-halo: color-mix(in srgb, var(--paper) 9%, transparent);
@@ -1941,7 +1932,6 @@ html:has(#resume-dialog[open]) { overflow: hidden; }
     width: min(94%, 16vw, 226px);
     padding: 12px;
   }
-  .project-grid .project-card:is(:hover, :focus-within):not(.is-pending) { translate: none; }
   .project-card:not(.expanded) .flip-front .project-visual { flex: 1 0 175px; }
   .project-card:not(.expanded) .flip-front .project-details { flex: 0 0 auto; }
   .project-card:not(.expanded) .flip-toggle { margin-top: 10px; }
@@ -2094,11 +2084,21 @@ html:has(#resume-dialog[open]) { overflow: hidden; }
   --project-one: color-mix(in srgb, var(--accent) 15%, var(--paper));
   --project-two: color-mix(in srgb, var(--disc) 28%, var(--paper));
 }
+:root[data-theme='violet'][data-mode='light'] {
+  --paper: #fff;
+  --ink: #24202e;
+  --muted: #595366;
+}
 :root[data-mode='dark']:is([data-theme='violet'],[data-theme='rose'],[data-theme='teal'],[data-theme='amber'],[data-theme='lime'],[data-theme='cyan'],[data-theme='pink'],[data-theme='orchard'],[data-theme='lagoon'],[data-theme='confetti'],[data-theme='neon']) {
   --accent: var(--night);
-  --paper: #1b1b22;
+  --paper: color-mix(in srgb, var(--night) 5%, #101117);
+  --ink: #f7f5fa;
+  --line: color-mix(in srgb, var(--accent) 32%, var(--paper));
+  --soft: color-mix(in srgb, var(--accent) 12%, var(--paper));
+  --project-one: color-mix(in srgb, var(--accent) 18%, var(--paper));
+  --project-two: color-mix(in srgb, var(--disc) 21%, var(--paper));
   --on-accent: #19181e;
-  --muted: #d0cbd5;
+  --muted: #d3d0dd;
 }
 :root[data-theme='orchard'] { --second: #c4552d; --third: #c58e24; }
 :root[data-theme='lagoon'] { --second: #198176; --third: #7954b3; }
@@ -2107,8 +2107,12 @@ html:has(#resume-dialog[open]) { overflow: hidden; }
   --project-one: color-mix(in srgb, var(--second) 34%, var(--paper));
   --project-two: color-mix(in srgb, var(--third) 40%, var(--paper));
 }
+:root[data-mode='dark']:is([data-theme='orchard'],[data-theme='lagoon'],[data-theme='confetti'],[data-theme='neon']) {
+  --project-one: color-mix(in srgb, var(--second) 25%, var(--paper));
+  --project-two: color-mix(in srgb, var(--third) 24%, var(--paper));
+}
 :root:is([data-theme='orchard'],[data-theme='lagoon'],[data-theme='confetti'],[data-theme='neon']) .total-card,
-:root:is([data-theme='orchard'],[data-theme='lagoon'],[data-theme='confetti'],[data-theme='neon']) .skill-card:first-child {
+:root:is([data-theme='orchard'],[data-theme='lagoon'],[data-theme='confetti'],[data-theme='neon']) .skills-grid .card-target:first-child .skill-card {
   --surface: var(--project-one);
 }
 :root:is([data-theme='orchard'],[data-theme='lagoon'],[data-theme='confetti'],[data-theme='neon']) .about-wrap {
@@ -2118,17 +2122,17 @@ html:has(#resume-dialog[open]) { overflow: hidden; }
 @property --accent {
   syntax: '<color>';
   inherits: true;
-  initial-value: #395f7b;
+  initial-value: #66418b;
 }
 @property --paper {
   syntax: '<color>';
   inherits: true;
-  initial-value: #f4f5ef;
+  initial-value: #fff;
 }
 @property --stamp {
   syntax: '<color>';
   inherits: true;
-  initial-value: #b65b37;
+  initial-value: #c86849;
 }
 @media (prefers-reduced-motion: no-preference) {
   :root { transition: --accent .48s var(--ease), --paper .48s var(--ease), --stamp .48s var(--ease); }
@@ -2159,18 +2163,18 @@ html:has(#resume-dialog[open]) { overflow: hidden; }
 :root:is([data-theme='orchard'],[data-theme='lagoon'],[data-theme='confetti'],[data-theme='neon']) {
   .header-actions .button, .resume-actions .button { background: var(--secondary-ink); }
   .hero-links .text-link, .hero-links .text-link span, .work h2 em, .about h2 em,
-  .timeline details:first-child .role-art, .school-card + .school-card p { color: var(--secondary-ink); }
-  .stats-header em, .experience h2 em, .contact h2 em, .skill-card:nth-child(3) .skill-symbol,
-  .timeline details:nth-child(2) .role-art, .school-card:first-child p { color: var(--third-ink); }
-  .snapshot .total-card .snapshot-value, .skill-card:first-child .skill-symbol { color: var(--secondary-ink); }
+  .timeline .card-target:first-child details .role-art, .school-grid .card-target:last-child .school-card p { color: var(--secondary-ink); }
+  .stats-header em, .experience h2 em, .contact h2 em, .skills-grid .card-target:nth-child(3) .skill-card .skill-symbol,
+  .timeline .card-target:nth-child(2) details .role-art, .school-grid .card-target:first-child .school-card p { color: var(--third-ink); }
+  .snapshot .total-card .snapshot-value, .skills-grid .card-target:first-child .skill-card .skill-symbol { color: var(--secondary-ink); }
   .snapshot [data-stat-card="codechef"] .snapshot-value { color: var(--third-ink); }
   .project-card[data-project-card="parking"] .project-visual { background: var(--soft); }
   .project-card[data-project-card="reservio"] .project-visual { background: var(--project-one); }
   .project-card[data-project-card="clang"] .project-visual { background: var(--project-two); }
   .project-card[data-project-card="reservio"] .project-purpose strong { color: var(--secondary-ink); }
   .project-card[data-project-card="clang"] .project-purpose strong { color: var(--third-ink); }
-  .timeline details:nth-child(4) { --surface: color-mix(in srgb, var(--accent) 24%, var(--paper)); }
-  .skill-card:nth-child(2) { --surface: var(--soft); }
+  .timeline .card-target:nth-child(4) details { --surface: color-mix(in srgb, var(--accent) 24%, var(--paper)); }
+  .skills-grid .card-target:nth-child(2) .skill-card { --surface: var(--soft); }
   .resume-sheet-middle { background: var(--project-one); }
   .contact-wrap { background: var(--project-two); }
   .email-link { color: var(--third-ink); }
@@ -2198,8 +2202,8 @@ html:has(#resume-dialog[open]) { overflow: hidden; }
 :root[data-theme='neon'][data-mode='dark'] { --paper: #141921; }
 :root[data-theme='neon'] .hero h1 em { color: var(--accent); }
 :root[data-theme='neon'] .hero .flourish { stroke: var(--stamp); }
-:root[data-theme='neon'] .timeline details:nth-child(3) { --surface: var(--project-one); }
-:root[data-theme='neon'] .timeline details:nth-child(4) { --surface: color-mix(in srgb, var(--accent) 12%, var(--paper)); }
+:root[data-theme='neon'] .timeline .card-target:nth-child(3) details { --surface: var(--project-one); }
+:root[data-theme='neon'] .timeline .card-target:nth-child(4) details { --surface: color-mix(in srgb, var(--accent) 12%, var(--paper)); }
 :root[data-theme='neon'] .project-card .flip-front { background: color-mix(in srgb, var(--paper) 90%, var(--accent)); }
 :root[data-theme='neon'][data-mode='dark'] :is(.role-art, .skill-symbol, .snapshot-value) {
   filter: drop-shadow(0 0 7px color-mix(in srgb, currentColor 28%, transparent));
@@ -2229,6 +2233,8 @@ html:has(#resume-dialog[open]) { overflow: hidden; }
 :root[data-mode='dark']:is([data-theme='lime'],[data-theme='cyan'],[data-theme='pink']) {
   --paper: #141921;
   --stamp: var(--night);
+  --project-one: color-mix(in srgb, var(--disc) 18%, var(--paper));
+  --project-two: color-mix(in srgb, var(--disc) 12%, var(--paper));
 }
 :root[data-mode='dark']:is([data-theme='lime'],[data-theme='cyan'],[data-theme='pink']) :is(.role-art, .skill-symbol, .snapshot-value) {
   filter: drop-shadow(0 0 7px color-mix(in srgb, var(--accent) 28%, transparent));

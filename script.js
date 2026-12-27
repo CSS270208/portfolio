@@ -25,7 +25,7 @@ function syncAppearance() {
   }
   paletteToggle.title = 'Colour palettes · ' + root.dataset.theme;
   syncThemeColor();
-  resetPalette.disabled = root.dataset.theme === 'blue' && !dark;
+  resetPalette.disabled = root.dataset.theme === 'violet' && !dark;
 }
 
 function saveAppearance(key, value) {
@@ -46,7 +46,7 @@ for (const control of [paletteToggle, modeToggle, resetPalette, ...themeButtons]
   });
 }
 resetPalette.addEventListener('click', () => {
-  root.dataset.theme = 'blue';
+  root.dataset.theme = 'violet';
   root.dataset.mode = 'light';
   saveAppearance('portfolio-palette', root.dataset.theme);
   saveAppearance('portfolio-mode', root.dataset.mode);
@@ -241,7 +241,7 @@ reducedMotion.addEventListener('change', configureReveals);
 setupPhotoWheel(document.querySelector('.photo-gallery'), reducedMotion);
 
 // A shallow tilt and surface shine follow the pointer.
-for (const card of document.querySelectorAll('.project, .snapshot-item, .skill-card, .timeline-row, .school-card, .resume-stack')) {
+for (const card of document.querySelectorAll('.project, .snapshot-item, .card-target, .resume-stack')) {
   let shineTimer;
   const highlights = card.matches('.snapshot-item')
     ? card.querySelectorAll('.flip-front h3, .flip-front .snapshot-value, .flip-front .stat-distinction, .flip-front .milestone-art')
@@ -268,8 +268,9 @@ for (const card of document.querySelectorAll('.project, .snapshot-item, .skill-c
     clearTimeout(shineTimer);
     card.style.setProperty('--spot-x', (x + .5) * 100 + '%');
     card.style.setProperty('--spot-y', (y + .5) * 100 + '%');
-    card.style.setProperty('--pitch', -y * 6 + 'deg');
-    card.style.setProperty('--yaw', x * 6 + 'deg');
+    const tiltRange = card.matches('.resume-stack') ? 6 : 6.48;
+    card.style.setProperty('--pitch', -y * tiltRange + 'deg');
+    card.style.setProperty('--yaw', x * tiltRange + 'deg');
     if (!card.classList.contains('project')) card.setAttribute('data-pointer-shine', '');
     for (const element of highlights) {
       const rect = element.getBoundingClientRect();
@@ -291,7 +292,7 @@ const projectPages = document.querySelector('.project-pages');
 // The fill animation is the clock, so a pause preserves the exact time left.
 const projectTimer = document.querySelector('.project-progress span').animate(
   [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }],
-  { duration: 10000, fill: 'both' }
+  { duration: 8000, fill: 'both' }
 );
 projectTimer.pause();
 projectTimer.onfinish = () => expandProject((activeProject+1)%projectCards.length);
@@ -448,7 +449,7 @@ function collectSearchItems() {
   link('GitHub profile', '.contact-links a[href*="github"]', 'social CSS270208');
   link('LinkedIn profile', '.contact-links a[href*="linkedin"]', 'social css270208');
   link('All GitHub repositories', '.all-work', 'code projects');
-  link('IIIT Nagpur', '.degree', 'college institute education');
+  link('IIIT Nagpur', '.education-cards a.card-target', 'college institute education');
   for (const card of document.querySelectorAll('[data-project-card]')) {
     const title = card.querySelector('.flip-front h3').textContent.trim();
     add(title, 'Project', card.textContent + ' project code', () => {
@@ -480,7 +481,7 @@ function collectSearchItems() {
     document.querySelector('.sync-button').click();
   });
   add(root.dataset.mode === 'dark' ? 'Use light mode' : 'Use dark mode', 'Theme', 'toggle dark light theme appearance', () => modeToggle.click());
-  add('Reset to default', 'Theme', 'blue light colour palette appearance', () => resetPalette.click());
+  add('Reset to default', 'Theme', 'violet white light colour palette appearance', () => resetPalette.click());
   for (const swatch of themeButtons) {
     add(swatch.getAttribute('aria-label'), 'Theme', 'color colour theme appearance', () => swatch.click());
   }
