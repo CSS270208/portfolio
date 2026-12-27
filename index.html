@@ -495,16 +495,14 @@
               <div class="flip-inner">
                 <div class="flip-face flip-front">
                   <h3>Problems solved</h3>
-                  <div class="total-hero">
-                    <div class="total-metric">
+                  <div class="rating-block total-hero">
+                    <div>
                       <span class="snapshot-value" data-stat="total">—</span>
-                      <span class="total-caption"
-                        >Across all platforms</span
-                      >
                     </div>
+                    <span class="stat-distinction">Across all platforms</span>
                     <img
                       class="milestone-art"
-                      src="assets/notes.svg"
+                      src="assets/laptop.svg"
                       alt=""
                       data-parallax="0.025"
                     />
@@ -518,14 +516,6 @@
                       <dt>Contests</dt>
                       <dd data-stat="total.contests">—</dd>
                     </div>
-                    <div>
-                      <dt>LeetCode solved</dt>
-                      <dd data-stat="leetcode.solved">—</dd>
-                    </div>
-                    <div>
-                      <dt>CodeChef solved</dt>
-                      <dd data-stat="codechef.solved">—</dd>
-                    </div>
                   </dl>
                   <button
                     class="flip-toggle"
@@ -536,7 +526,10 @@
                   </button>
                 </div>
                 <div class="flip-face flip-back" inert aria-hidden="true">
-                  <h3>Across platforms</h3>
+                  <div class="platform-heading">
+                    <h3>Across platforms</h3>
+                    <img src="assets/notes.svg" alt="" />
+                  </div>
                   <div class="total-breakdown">
                     <dl class="total-platforms">
                       <div>
@@ -562,6 +555,10 @@
                       <div>
                         <dt>Code360</dt>
                         <dd data-stat="code360.solved">—</dd>
+                      </div>
+                      <div class="cses-row">
+                        <dt><a href="https://cses.fi/user/533399" target="_blank" rel="noopener noreferrer">CSES · CSS27 ↗</a></dt>
+                        <dd><span data-stat="cses.submissions">—</span> submissions</dd>
                       </div>
                     </dl>
                     <p class="total-source">
@@ -611,14 +608,6 @@
                       <dt>Rated contests</dt>
                       <dd data-stat="leetcode.contests">—</dd>
                     </div>
-                    <div>
-                      <dt>Problems solved</dt>
-                      <dd data-stat="leetcode.solved">—</dd>
-                    </div>
-                    <div>
-                      <dt>Best contest rank</dt>
-                      <dd data-stat="leetcode.bestRank">—</dd>
-                    </div>
                   </dl>
                   <button
                     class="flip-toggle"
@@ -643,8 +632,8 @@
                   <div class="stat-back-content">
                     <dl class="stat-highlights">
                       <div>
-                        <dt>Problems solved</dt>
-                        <dd data-stat="leetcode.solved">—</dd>
+                        <dt>Peak rating</dt>
+                        <dd data-stat="leetcode.peak">—</dd>
                       </div>
                       <div>
                         <dt>Profile rank</dt>
@@ -707,14 +696,6 @@
                     <div>
                       <dt>CP contests</dt>
                       <dd data-stat="codechef.contests">—</dd>
-                    </div>
-                    <div>
-                      <dt>Problems solved</dt>
-                      <dd data-stat="codechef.solved">—</dd>
-                    </div>
-                    <div>
-                      <dt>Best contest rank</dt>
-                      <dd data-stat="codechef.bestRank">—</dd>
                     </div>
                   </dl>
                   <button

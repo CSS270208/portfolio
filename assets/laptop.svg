@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 158" fill="none" stroke="#222" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <pattern id="shade" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+      <path d="M0 0V5" stroke-width="2"/>
+    </pattern>
+    <path id="keys" d="M0 0H114" stroke-width="5" stroke-dasharray="7 3"/>
+  </defs>
+  <path d="M12 118l135 37 70-40-145-28Z" stroke="none" fill="url(#shade)"/>
+  <g transform="matrix(1 .23 -.13 1 65 4)">
+    <rect width="140" height="84" rx="6"/>
+    <rect x="4" y="4" width="132" height="75" rx="3"/>
+    <path d="M60 4v2q0 3 3 3h14q3 0 3-3V4" fill="#222"/>
+    <path d="M54 32 39 43l15 10m30-21 15 11-15 10M76 23 62 62" stroke-width="4"/>
+    <path d="M10 23 22 10m-11 22 9-10m97 51 12-13m-5 13 5-5" stroke-width="1.4"/>
+  </g>
+  <path d="M54 88 194 120 148 148Q145 150 140 149L9 118Q5 117 9 114Z"/>
+  <path d="M7 116v4q0 3 5 4l128 30q5 1 9-1l43-27q2-2 2-6l-46 28q-3 2-8 1L9 118Z" fill="url(#shade)"/>
+  <path d="m63 131 3 3 21 5 4-1"/>
+  <g transform="matrix(1 .23 -1 .59 54 88)">
+    <use href="#keys" x="13" y="6"/>
+    <use href="#keys" x="13" y="13"/>
+    <use href="#keys" x="13" y="20"/>
+    <rect x="48" y="26" width="44" height="16" rx="2"/>
+  </g>
+</svg>

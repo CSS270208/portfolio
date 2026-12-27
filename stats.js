@@ -8,6 +8,7 @@
     geeksforgeeks: "GeeksforGeeks",
     hackerrank: "HackerRank",
     code360: "Code360",
+    cses: "CSES",
   };
   const extraSolved = 80;
   const profiles = { ...profileSnapshot };
@@ -210,7 +211,7 @@
     const { leetcode, codechef } = profiles;
     const values = {
       total: Object.keys(platforms).reduce(
-        (sum, key) => sum + profiles[key].solved,
+        (sum, key) => sum + (profiles[key].solved ?? 0),
         extraSolved,
       ),
       "total.platforms": Object.keys(platforms).length,
@@ -221,14 +222,13 @@
       "leetcode.easy": leetcode.breakdown.easy,
       "leetcode.medium": leetcode.breakdown.medium,
       "leetcode.hard": leetcode.breakdown.hard,
-      "codechef.peak": codechef.history.length
-        ? Math.max(...codechef.history.map((row) => row.rating))
-        : "—",
       "codechef.detail": codechef.stars + "★ · Division " + codechef.division,
     };
     for (const key of ["leetcode", "codechef"]) {
-      const ranks = profiles[key].history.map((contest) => contest.rank);
-      values[key + ".bestRank"] = ranks.length ? Math.min(...ranks) : "—";
+      const { history } = profiles[key];
+      values[key + ".peak"] = history.length
+        ? Math.max(...history.map((contest) => contest.rating))
+        : "—";
     }
     for (const key of statKeys) {
       const [platform, field] = key.split(".");

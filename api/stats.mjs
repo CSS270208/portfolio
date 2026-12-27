@@ -175,7 +175,17 @@ async function readPublic(url, type = "json") {
   return response[type]();
 }
 
+export function parseCSES(html) {
+  if (!/<title>\s*CSES - User CSS27\s*<\/title>/i.test(html))
+    throw new Error("Unexpected CSES profile");
+  const count = html.replace(/<[^>]*>/g, " ").match(/Submission count:\s*([\d,]+)/i);
+  return { submissions: integer(Number(count?.[1].replaceAll(",", ""))) };
+}
+
 const sources = {
+  async cses() {
+    return parseCSES(await readPublic("https://cses.fi/user/533399", "text"));
+  },
   async codeforces() {
     return parseCodeforces(
       await readPublic("https://codeforces.com/api/user.status?handle=CSS27"),

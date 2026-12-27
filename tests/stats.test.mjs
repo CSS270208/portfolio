@@ -3,12 +3,21 @@ import assert from "node:assert/strict";
 import {
   createSync,
   parseCodeChef,
+  parseCSES,
   parseLeetCode,
   parseCodeforces,
   parseGeeksforGeeks,
   parseHackerRank,
   parseCode360,
 } from "../api/stats.mjs";
+
+test("CSES submissions are separate from solved problems", () => {
+  const title = "<title>CSES - User CSS27</title>";
+  const html = title + "<tr><td >Submission count:</td><td >28</td></tr>";
+  assert.deepEqual(parseCSES(html), { submissions: 28 });
+  assert.throws(() => parseCSES(title));
+  assert.throws(() => parseCSES(html.replace("CSS27", "other")));
+});
 
 const chef = `<title>css_27 | CodeChef User Profile for The Wind Rises | CodeChef</title>
   No. of Contests Participated: <b>20</b>
