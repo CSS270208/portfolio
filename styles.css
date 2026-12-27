@@ -1339,9 +1339,9 @@ main > section { position: relative; isolation: isolate; }
 .resume-stack-open { position: absolute; z-index: 2; right: -20px; bottom: -18px; display: grid; place-items: center; width: 48px; aspect-ratio: 1; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-size: 24px; box-shadow: 0 4px 12px #0002; }
 @media (prefers-reduced-motion: no-preference) {
   .resume-art.is-pending .resume-sheet-back, .resume-art.is-pending .resume-sheet-middle { transform: translate(0, 0) rotate(0); }
-  .resume-stack:is(:hover, :focus-visible) .resume-sheet-front { transform: translateY(-12px) rotate(0) rotateX(var(--pitch, 0deg)) rotateY(var(--yaw, 0deg)); box-shadow: 0 24px 38px #251c1948; }
-  .resume-stack:is(:hover, :focus-visible) .resume-sheet-back { transform: translate(24px, 11px) rotate(13deg); }
-  .resume-stack:is(:hover, :focus-visible) .resume-sheet-middle { transform: translate(-21px, 8px) rotate(-11deg); }
+  .resume-stack:hover .resume-sheet-front { transform: translateY(-12px) rotate(0) rotateX(var(--pitch, 0deg)) rotateY(var(--yaw, 0deg)); box-shadow: 0 24px 38px #251c1948; }
+  .resume-stack:hover .resume-sheet-back { transform: translate(24px, 11px) rotate(13deg); }
+  .resume-stack:hover .resume-sheet-middle { transform: translate(-21px, 8px) rotate(-11deg); }
   .resume-stack:active .resume-sheet-front { transform: translateY(-3px) scale(.98); }
   #resume-dialog[open] { animation: resume-dialog-enter .35s var(--ease) both; }
   @keyframes resume-dialog-enter { from { opacity: 0; transform: translateY(12px) scale(.98); } }
