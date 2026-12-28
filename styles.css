@@ -2692,7 +2692,15 @@ button.round-link:hover {
   background: url("assets/study-photos.webp") var(--crop) / 200% 200% no-repeat;
 }
 @media (scripting: enabled) {
-  .photo-gallery:not(.photos-ready) .photo::before { background-image: none; }
+  .photo-gallery:not(.art-ready) .photo::before { background-image: none; }
+  :is(.photo-gallery, .resume-stack):not(.art-ready) {
+    visibility: hidden;
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.photo-gallery, .resume-stack).art-ready { animation: artwork-in .22s ease-out; }
+  @keyframes artwork-in { from { opacity: 0; } }
 }
 .photo-notebook {
   --crop: left top;

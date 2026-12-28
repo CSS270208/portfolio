@@ -13,7 +13,7 @@
     { "src": "/", "dest": "/index.html" },
     { "src": "/api/stats", "dest": "/api/stats.mjs" },
     {
-      "src": "/assets/([A-Za-z0-9-]+\\.woff2|paper\\.webp)",
+      "src": "/assets/([A-Za-z0-9-]+\\.woff2|(paper|study-photos)\\.webp)",
       "headers": { "Cache-Control": "public, max-age=86400, stale-while-revalidate=604800" },
       "continue": true
     },

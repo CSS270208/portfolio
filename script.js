@@ -347,7 +347,32 @@ document.addEventListener("focusin", (event) => {
 configureReveals();
 reducedMotion.addEventListener("change", configureReveals);
 
-setupPhotoWheel(document.querySelector(".photo-gallery"), reducedMotion);
+// Start after the critical page assets, or earlier for direct section visits.
+const gallery = document.querySelector(".photo-gallery");
+const resumeStack = document.querySelector(".resume-stack");
+function prepareArtwork() {
+  window.removeEventListener("load", prepareArtwork);
+  artworkObserver.disconnect();
+  const photos = new Image();
+  photos.fetchPriority = location.hash === "#gallery" ? "high" : "low";
+  photos.src = "assets/study-photos.webp";
+  const preview = resumeStack.querySelector("img");
+  preview.fetchPriority = location.hash === "#resume" ? "high" : "low";
+  preview.loading = "eager";
+  for (const [element, image] of [[gallery, photos], [resumeStack, preview]]) {
+    image.decode().then(() => element.classList.add("art-ready")).catch(() => {
+      // Keep the layout stable and the direct PDF link available on failure.
+      if (image.naturalWidth) element.classList.add("art-ready");
+    });
+  }
+}
+const artworkObserver = new IntersectionObserver((entries) => {
+  if (entries.some(entry => entry.isIntersecting)) prepareArtwork();
+}, { rootMargin: "1600px" });
+artworkObserver.observe(gallery);
+artworkObserver.observe(resumeStack);
+window.addEventListener("load", prepareArtwork, { once: true });
+setupPhotoWheel(gallery, reducedMotion);
 
 // A shallow tilt and surface shine follow the pointer.
 for (const card of document.querySelectorAll(
@@ -1026,6 +1051,7 @@ for (const link of document.querySelectorAll(".view-resume, .resume-stack")) {
       event.ctrlKey ||
       event.shiftKey ||
       event.altKey ||
+      !resumeStack.classList.contains("art-ready") ||
       !resumeDialog.showModal
     )
       return;
