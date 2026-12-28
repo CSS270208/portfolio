@@ -68,8 +68,8 @@ function drawDust(context, dot, x, y, size, px, py, blend, progress) {
   const pitch = 1.25;
   let entrance = reduced.matches ? 1 : 0;
   let entranceStart;
-  const entranceDelay = 550;
-  const entranceDuration = 1500;
+  const entranceDelay = 160;
+  const entranceDuration = 1100;
   const landscape = document.querySelector(".hero-hills");
   const revealLandscape = () => landscape.classList.remove("awaiting-badge");
   // A restored scroll position can leave the badge canvas outside the viewport.
@@ -300,7 +300,7 @@ function drawDust(context, dot, x, y, size, px, py, blend, progress) {
     rect(-10, -21, 20, 2, paper);
     if (reverse) {
       label("CSS.", -79, 44, '400 30px "Instrument Serif", serif');
-      label("27", 88, 42, 'bold 20px "Mononoki Nerd Font", monospace');
+      label("27", 88, 42, 'bold 20px "Portfolio Mono", monospace');
       ctx.save();
       ctx.translate(0, 190);
       ctx.scale(1.14, 1);
@@ -340,8 +340,8 @@ function drawDust(context, dot, x, y, size, px, py, blend, progress) {
       });
     } else {
       label("CSS.", -79, 44, '400 30px "Instrument Serif", serif');
-      label("DEV", 51, 42, 'bold 17px "Mononoki Nerd Font", monospace');
-      label("27", 88, 42, 'bold 20px "Mononoki Nerd Font", monospace');
+      label("DEV", 51, 42, 'bold 17px "Portfolio Mono", monospace');
+      label("27", 88, 42, 'bold 20px "Portfolio Mono", monospace');
       mascot(gaze, nod, blink, twitch);
 
       rect(-110, 190, 220, 114, paper, 10);
@@ -353,7 +353,7 @@ function drawDust(context, dot, x, y, size, px, py, blend, progress) {
         '400 26px "Instrument Serif", serif',
         ink,
       );
-      label("DEVELOPER  ·  IIIT NAGPUR", 0, 249, 'bold 13px "Mononoki Nerd Font", monospace', ink);
+      label("DEVELOPER  ·  IIIT NAGPUR", 0, 249, 'bold 13px "Portfolio Mono", monospace', ink);
       // Decorative bars with a repeating rhythm derived from the profile handle.
       let x = -92;
       for (const digit of "270208270208270208270208270208270208") {
@@ -509,7 +509,7 @@ function drawDust(context, dot, x, y, size, px, py, blend, progress) {
         paused || drag || back || elapsed !== null
           ? 1
           : Math.max(0, Math.min(1, revealTime / entranceDuration));
-      if (entrance === 1) revealLandscape();
+      if (entrance >= 0.75 && landscape.classList.contains("awaiting-badge")) revealLandscape();
       redrawFace = true;
     }
     if (!paused) clock += dt;
@@ -807,7 +807,7 @@ function drawDust(context, dot, x, y, size, px, py, blend, progress) {
   // Canvas lettering needs an explicit load even when the code sample is offscreen.
   Promise.all([
     document.fonts.load('400 26px "Instrument Serif"'),
-    document.fonts.load('700 15px "Mononoki Nerd Font"'),
+    document.fonts.load('700 15px "Portfolio Mono"'),
   ]).then(() => {
     previousMask = "";
     requestDraw();

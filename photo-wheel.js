@@ -185,6 +185,12 @@ function setupPhotoWheel(gallery, reducedMotion) {
     else schedulePhotos();
   }
   if ("IntersectionObserver" in window) {
+    const loadPhotos = new IntersectionObserver(([entry], observer) => {
+      if (!entry.isIntersecting) return;
+      gallery.classList.add("photos-ready");
+      observer.disconnect();
+    }, { rootMargin: "600px" });
+    loadPhotos.observe(gallery);
     new IntersectionObserver(
       ([entry]) => {
         galleryVisible = entry.intersectionRatio >= 0.25;
@@ -193,6 +199,7 @@ function setupPhotoWheel(gallery, reducedMotion) {
       { threshold: 0.25 },
     ).observe(gallery);
   } else {
+    gallery.classList.add("photos-ready");
     galleryVisible = true;
   }
   document.addEventListener("visibilitychange", schedulePhotos);

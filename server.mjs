@@ -26,6 +26,7 @@ if (process.argv.includes("--snapshot")) {
     txt: "text/plain",
     xml: "application/xml",
     ttf: "font/ttf",
+    woff2: "font/woff2",
     png: "image/png",
     webp: "image/webp",
     jpg: "image/jpeg",
@@ -53,7 +54,7 @@ if (process.argv.includes("--snapshot")) {
           "/profile-stats.js",
           "/stats.js",
         ].includes(file) &&
-        !/^\/assets\/[\w-]+\.(svg|ttf|png|webp|jpg)$/.test(file)
+        !/^\/assets\/[\w-]+\.(svg|ttf|woff2|png|webp|jpg)$/.test(file)
       )
         return res.writeHead(404).end();
       const body = await readFile(new URL("." + file, import.meta.url));
