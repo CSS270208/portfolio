@@ -7,9 +7,12 @@ const modeToggle = document.querySelector(".mode-toggle");
 const resetPalette = picker.querySelector(".palette-reset");
 const themeColor = document.querySelector('meta[name="theme-color"]');
 
+const landscape = document.querySelector(".hero-hills");
+const turbine = landscape.querySelector(".wind-turbine");
 const houseSwitches = document.querySelectorAll(".house-switch");
 for (const house of houseSwitches) {
   const toggle = () => {
+    if (house.getAttribute("aria-disabled") === "true") return;
     house.setAttribute("aria-pressed", String(house.getAttribute("aria-pressed") !== "true"));
   };
   house.addEventListener("click", toggle);
@@ -20,7 +23,15 @@ for (const house of houseSwitches) {
   });
 }
 
-const landscape = document.querySelector(".hero-hills");
+turbine.addEventListener("click", () => {
+  const outage = landscape.classList.toggle("power-out");
+  turbine.setAttribute("aria-pressed", String(!outage));
+  turbine.title = outage ? "Restore village power" : "Switch off village power";
+  for (const house of houseSwitches) {
+    house.setAttribute("aria-disabled", String(outage));
+  }
+});
+
 new IntersectionObserver(([entry]) => {
   landscape.classList.toggle("offscreen", !entry.isIntersecting);
 }, { rootMargin: "80px" }).observe(landscape);

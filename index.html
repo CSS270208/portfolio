@@ -386,15 +386,41 @@
               </g>
             </g>
           </svg>
-          <svg class="night-sky" aria-hidden="true" viewBox="0 0 320 180" fill="#fff2c9">
+          <svg class="star-field" aria-hidden="true" fill="white">
+            <defs><path id="sky-star" d="M0-5 1-1 4 0 1 1 0 5-1 1-4 0-1-1Z"/></defs>
             <g class="stars">
-              <path id="sky-star" d="M0-6 1-1 5 0 1 1 0 6-1 1-5 0-1-1Z" transform="translate(64 69)"/>
-              <use href="#sky-star" x="179" y="-40"/>
-              <use href="#sky-star" x="42" y="46"/>
-              <circle cx="22" cy="92" r="2"/><circle cx="117" cy="36" r="2"/>
-              <circle cx="209" cy="95" r="2.5"/><circle cx="265" cy="73" r="1.7"/>
-              <circle cx="82" cy="25" r="1.5"/><circle cx="145" cy="130" r="1.8"/>
+              <use href="#sky-star" x="8%" y="18%"/>
+              <use href="#sky-star" x="18%" y="39%"/>
+              <use href="#sky-star" x="26%" y="11%"/>
+              <use href="#sky-star" x="35%" y="56%"/>
+              <use href="#sky-star" x="44%" y="23%"/>
+              <use href="#sky-star" x="54%" y="70%"/>
+              <use href="#sky-star" x="61%" y="37%"/>
+              <use href="#sky-star" x="75%" y="50%"/>
+              <use href="#sky-star" x="94%" y="17%"/>
+              <circle cx="4%" cy="33%" r="1"/>
+              <circle cx="12%" cy="47%" r="1.4"/>
+              <circle cx="15%" cy="9%" r="1"/>
+              <circle cx="21%" cy="25%" r="1.3"/>
+              <circle cx="24%" cy="58%" r="1"/>
+              <circle cx="29%" cy="43%" r="1.5"/>
+              <circle cx="33%" cy="18%" r="1"/>
+              <circle cx="39%" cy="32%" r="1.2"/>
+              <circle cx="41%" cy="67%" r="1"/>
+              <circle cx="48%" cy="51%" r="1.4"/>
+              <circle cx="51%" cy="13%" r="1"/>
+              <circle cx="56%" cy="29%" r="1.2"/>
+              <circle cx="59%" cy="55%" r="1"/>
+              <circle cx="65%" cy="16%" r="1.3"/>
+              <circle cx="68%" cy="66%" r="1"/>
+              <circle cx="72%" cy="28%" r="1.4"/>
+              <circle cx="80%" cy="43%" r="1"/>
+              <circle cx="82%" cy="12%" r="1.2"/>
+              <circle cx="90%" cy="36%" r="1.5"/>
+              <circle cx="97%" cy="26%" r="1"/>
             </g>
+          </svg>
+          <svg class="night-sky" aria-hidden="true" viewBox="0 0 320 180" fill="#fff2c9">
             <path class="rising-moon" d="M180 32a40 40 0 1 0 20 68A42 42 0 0 1 180 32Z"/>
           </svg>
           <div class="village">
@@ -437,6 +463,7 @@
               </defs>
               <path fill="currentColor" opacity=".16" d="M20 95 95 55 132 63 185 41 241 69 277 63 326 83 387 50 418 58 466 36 576 90 524 106 380 107 340 101 300 94 260 101 220 107H61Z"/>
               <path fill="currentColor" opacity=".28" d="m36 94 68-25 39 6 36-13 69 27 47-10 55 10 69-23 28 6 47-18 76 41-19 12H380L300 92 220 107H54Z"/>
+              <path fill="var(--bank)" d="M450 88 478 72 495 66 524 66 553 73 569 95H450Z"/>
               <use href="#valley-pine" transform="translate(99 95) scale(.83)"/>
               <use href="#valley-pine" transform="translate(87 96) scale(.58)"/>
               <use href="#valley-pine" transform="translate(427 83) scale(1.1)"/>
@@ -503,15 +530,25 @@
                 <path fill="none" stroke="var(--roof)" d="M6-7q6 6 13 0 7 6 15 0"/>
                 <circle class="village-light" cx="5.5" cy="-11" r="2.5"/>
               </g>
-              <g transform="translate(220 118) scale(.85)" aria-hidden="true">
-                <ellipse class="fire-spill" fill="url(#warm-spill)" rx="30" ry="10"/>
-                <ellipse rx="16" ry="3" opacity=".28"/>
+              <g transform="translate(211 119) scale(.82)" aria-hidden="true">
+                <ellipse class="fire-spill" fill="url(#warm-spill)" rx="28" ry="8"/>
+                <ellipse rx="13" ry="2.4" opacity=".32"/>
+                <ellipse cy="-2" rx="8" ry="2" fill="#e95624"/>
                 <g class="camp-flame">
-                  <path fill="#ed602f" d="M-8-4Q-12-10-6-17l1 6Q1-16-1-25 6-20 5-12l3-4Q14-2 0-2Z"/>
-                  <path fill="#ffda70" d="M-4-4Q-6-9 0-15 1-10 4-9Q7-2-4-4Z"/>
+                  <path fill="#e94e20" d="M-7-2Q-11-6-7-14Q-6-9-3-8L3-13Q7-14 8-17Q11-5 6-2Z"/>
+                  <path fill="#ff8524" d="M-5-2C-10-12 3-14-1-24C8-17 2-12 6-9Q9-4 4-2Z"/>
+                  <path fill="#ffdf61" d="M-4-2Q-6-5-4-10L-2-7Q2-10 1-15Q8-5 3-2Z"/>
+                  <path fill="#fff6bd" d="M-2-2Q-3-5 1-8Q1-5 3-2Z"/>
                 </g>
-                <g fill="#ffab49"><circle class="ember" cx="-4" cy="-20" r="1.4"/><circle class="ember" cx="4" cy="-22" r="1"/></g>
-                <path stroke="var(--roof)" stroke-linecap="round" stroke-width="3" d="m-9 0 18-4M-9-4 9 0"/>
+                <g fill="#ffaf48">
+                  <circle class="ember" cx="-4" cy="-12" r="1"/>
+                  <circle class="ember" cx="3" cy="-16" r=".8"/>
+                  <circle class="ember" cx="1" cy="-11" r=".7"/>
+                </g>
+                <g stroke-linecap="round" fill="none">
+                  <path stroke="#422938" stroke-width="3.6" d="M-9 0 8-4M-8-4 9 0"/>
+                  <path stroke="#b75a32" stroke-width="1" d="M-8-1 0-3M-7-5 7-2"/>
+                </g>
               </g>
               <g aria-hidden="true" pointer-events="none">
                 <use href="#villager" x="184" y="117" color="#a24439"/>
@@ -522,6 +559,20 @@
               </g>
               <use href="#valley-pine" transform="translate(389 119) scale(.55)"/>
             </svg>
+            <button class="wind-turbine" type="button" aria-label="Village power" aria-pressed="true" title="Switch off village power">
+              <svg viewBox="-36 -36 72 93" aria-hidden="true" fill="currentColor">
+                <ellipse cy="55" rx="7" ry="1.5" opacity=".45"/>
+                <path d="M-1.5 0h3L3 55h-6Z"/>
+                <path d="M0 0h1.5L3 55H0Z" fill="var(--roof)" opacity=".55"/>
+                <g class="rotor">
+                  <path id="wind-blade" d="M-1 0-2.7-10Q-2-19 1-34Q2-35 2-32L1 0Z"/>
+                  <use href="#wind-blade" transform="rotate(120)"/>
+                  <use href="#wind-blade" transform="rotate(240)"/>
+                </g>
+                <circle r="4" fill="var(--roof)"/>
+                <circle class="power-indicator" r="2.5" fill="var(--stamp)"/>
+              </svg>
+            </button>
             <button class="river-boat" type="button" aria-label="Launch the sailboat">
               <svg viewBox="0 0 48 38" aria-hidden="true">
                 <g class="sailboat">
