@@ -3,3 +3,12 @@ backups/
 .env
 .env.*
 node_modules/
+
+# Local font experiments
+/assets/Caveat.ttf
+/assets/Caveat-OFL.txt
+/assets/Montserrat*.ttf
+/assets/Montserrat-OFL.txt
+/assets/Poppins-*.ttf
+/assets/Poppins-OFL.txt
+/assets/MononokiNerdFont-*Italic.ttf
