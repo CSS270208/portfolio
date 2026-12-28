@@ -104,7 +104,7 @@ function syncAppearance() {
   }
   paletteToggle.title = "Colour palettes · " + root.dataset.theme;
   syncThemeColor();
-  resetPalette.disabled = root.dataset.theme === "violet" && !dark;
+  resetPalette.disabled = root.dataset.theme === "violet";
 }
 
 function saveAppearance(key, value) {
@@ -131,16 +131,20 @@ for (const control of [
 }
 resetPalette.addEventListener("click", () => {
   root.dataset.theme = "violet";
-  root.dataset.mode = "light";
   saveAppearance("portfolio-palette", root.dataset.theme);
-  saveAppearance("portfolio-mode", root.dataset.mode);
   syncAppearance();
   closePalette(true);
+});
+systemMode.addEventListener("change", (event) => {
+  if (modeOverride) return;
+  root.dataset.mode = event.matches ? "dark" : "light";
+  syncAppearance();
 });
 modeToggle.addEventListener("click", () => {
   root.dataset.mode = root.dataset.mode === "dark" ? "light" : "dark";
   syncAppearance();
-  saveAppearance("portfolio-mode", root.dataset.mode);
+  modeOverride = root.dataset.mode;
+  saveAppearance("portfolio-mode", modeOverride);
 });
 for (const button of themeButtons) {
   button.addEventListener("click", () => {
@@ -740,7 +744,7 @@ function collectSearchItems() {
   add(
     "Reset to default",
     "Theme",
-    "violet white light colour palette appearance",
+    "violet colour palette appearance",
     () => resetPalette.click(),
   );
   for (const swatch of themeButtons) {

@@ -39,7 +39,9 @@
         }), { once: true });
       }
 
-      // Apply a returning visitor’s colors before the first paint.
+      // Resolve the mode before first paint, even when storage is unavailable.
+      const systemMode = matchMedia("(prefers-color-scheme: dark)");
+      let modeOverride = null;
       try {
         const palette = localStorage.getItem("portfolio-palette");
         if (
@@ -61,11 +63,12 @@
           ].includes(palette)
         )
           document.documentElement.dataset.theme = palette;
-        if (localStorage.getItem("portfolio-mode") === "dark")
-          document.documentElement.dataset.mode = "dark";
+        const savedMode = localStorage.getItem("portfolio-mode");
+        if (savedMode === "light" || savedMode === "dark") modeOverride = savedMode;
       } catch {
         /* Storage is optional. */
       }
+      document.documentElement.dataset.mode = modeOverride ?? (systemMode.matches ? "dark" : "light");
     </script>
     <link rel="preload" href="assets/InstrumentSerif-Italic.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="assets/InstrumentSerif-Regular.woff2" as="font" type="font/woff2" crossorigin />
@@ -162,7 +165,7 @@
                 <button
                   type="button"
                   class="palette-reset"
-                  aria-label="Reset to default violet palette and light mode"
+                  aria-label="Reset to default violet palette"
                 >
                   Reset to default
                 </button>

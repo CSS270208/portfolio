@@ -2031,7 +2031,7 @@ button.round-link:hover {
 }
 .snapshot-item[data-stat-card="leetcode"] .milestone-art,
 [data-mode="dark"] .milestone-art {
-  filter: invert(1) sepia(0.45);
+  filter: invert(1) sepia(var(--sketch-warmth, 0.45));
   mix-blend-mode: screen;
 }
 .snapshot-item:hover .milestone-art {
@@ -2767,17 +2767,6 @@ button.round-link:hover {
   background: #ece4d3;
   border-color: #c1b5a0;
   box-shadow: 0 7px 22px #05060366;
-}
-[data-mode="dark"] .snapshot-item[data-stat-card="leetcode"],
-[data-mode="dark"] .degree {
-  --surface: color-mix(in srgb, var(--accent) 20%, var(--paper));
-  --on-accent: var(--ink);
-}
-[data-mode="dark"] .snapshot-item[data-stat-card="leetcode"] .snapshot-value {
-  color: var(--accent);
-}
-[data-mode="dark"] .degree-results strong {
-  color: var(--accent);
 }
 .degree .round-link {
   border-color: currentColor;
@@ -4779,7 +4768,7 @@ html:has(#resume-dialog[open]) {
   }
   .snapshot-item[data-stat-card="leetcode"] .flip-front .milestone-art,
   [data-mode="dark"] .snapshot-item .flip-front .milestone-art {
-    filter: invert(1) sepia(0.45) saturate(calc(1 + var(--highlight, 0) * 0.95))
+    filter: invert(1) sepia(var(--sketch-warmth, 0.45)) saturate(calc(1 + var(--highlight, 0) * 0.95))
       brightness(calc(1 + var(--highlight, 0) * 0.12));
   }
 }
@@ -5738,4 +5727,53 @@ html:has(#resume-dialog[open]) {
   :is(.snapshot-item, .project-card) { -webkit-tap-highlight-color: transparent; }
   .work .project-grid { overflow-y: hidden; }
   .project-grid .card-surface { perspective: none; }
+}
+
+/* Dark cards retain the light palette's featured and secondary surfaces. */
+:root[data-mode="dark"] {
+  --sketch-warmth: 0;
+  --card-base: color-mix(in srgb, var(--accent) 7%, var(--paper));
+  --card-tint: color-mix(in srgb, var(--accent) 14%, var(--paper));
+  --card-feature: color-mix(in srgb, var(--accent) 26%, var(--paper));
+}
+@supports (color: oklch(from red l c h)) {
+  :root[data-mode="dark"] {
+    --card-feature: oklch(from var(--accent) 39% .105 h);
+  }
+}
+[data-mode="dark"] .snapshot-item.total-card { --surface: var(--card-base); }
+[data-mode="dark"] .snapshot-item[data-stat-card="codechef"] {
+  --surface: color-mix(in srgb, var(--secondary-ink, var(--accent)) 14%, var(--paper));
+}
+[data-mode="dark"] .snapshot-item[data-stat-card="leetcode"],
+[data-mode="dark"] .degree {
+  --surface: var(--card-feature);
+  --on-accent: #fff;
+  --line: color-mix(in srgb, var(--accent) 49%, var(--paper));
+}
+[data-mode="dark"] .snapshot-item[data-stat-card="leetcode"] .snapshot-value,
+[data-mode="dark"] .degree-results strong {
+  color: color-mix(in srgb, var(--accent) 35%, white);
+}
+[data-mode="dark"] .snapshot .stat-distinction {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+[data-mode="dark"] .snapshot .milestone-art { opacity: .92; }
+[data-mode="dark"] .timeline .timeline-row,
+[data-mode="dark"] .school-grid .school-card {
+  background-color: var(--card-base);
+}
+[data-mode="dark"] .timeline .card-target:is(:first-child, :last-child) details,
+[data-mode="dark"] .school-grid .card-target:last-child .school-card {
+  background-color: var(--card-tint);
+}
+[data-mode="dark"] :is(.snapshot .flip-face, .timeline-row, .school-card) {
+  background-image: linear-gradient(125deg, #ffffff09, transparent 60%, #00000010);
+}
+:where([data-mode="dark"]) .timeline .round-link {
+  background-color: color-mix(in srgb, var(--accent) 9%, transparent);
+}
+[data-mode="dark"] .timeline details[open] .round-link {
+  color: var(--on-accent);
+  background: var(--accent);
 }
