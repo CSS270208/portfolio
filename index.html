@@ -23,8 +23,12 @@
     />
     <meta
       property="og:image"
-      content="https://cssinghal.vercel.app/assets/resume-preview.webp"
+      content="https://cssinghal.vercel.app/assets/social-preview.png"
     />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Chandra Shekhar Singhal and his pixel bunny developer badge" />
+    <meta name="twitter:image" content="https://cssinghal.vercel.app/assets/social-preview.png" />
     <meta name="twitter:card" content="summary_large_image" />
 
     <link rel="icon" href="assets/favicon.svg?v=2" type="image/svg+xml" />
@@ -1102,9 +1106,9 @@
                       checkout.
                     </p>
                     <p class="project-purpose">
-                      <strong>Why I built it</strong> I wanted a change to the
-                      floor plan to update the available spaces without someone
-                      entering each spot by hand.
+                      <strong>Design decision</strong> I used breadth-first search
+                      to group connected cells into spaces. Editing a floor map
+                      updates the inventory without manual entry.
                     </p>
                     <button
                       class="flip-toggle"
@@ -1200,9 +1204,9 @@
                       neighbourhood, choose a time and reserve a table.
                     </p>
                     <p class="project-purpose">
-                      <strong>Why I built it</strong> I wanted to connect the
-                      booking form a diner sees with the reservation list a
-                      restaurant manages.
+                      <strong>Design decision</strong> A PHP form saves each
+                      booking in MySQL. Staff can review the same record in the
+                      admin view without copying reservation details.
                     </p>
                     <button
                       class="flip-toggle"
@@ -1281,9 +1285,10 @@
                       familiar C++ templates with Apple Clang.
                     </p>
                     <p class="project-purpose">
-                      <strong>Why I built it</strong> I wanted to keep my
-                      contest templates on a Mac without installing another
-                      compiler or changing my editor settings.
+                      <strong>Design decision</strong> Apple Clang lacks the GNU
+                      header my templates use. I used xcrun to locate the
+                      toolchain and generated a local replacement from 103
+                      headers.
                     </p>
                     <button
                       class="flip-toggle"

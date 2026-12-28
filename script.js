@@ -589,6 +589,7 @@ const normalize = (text) =>
     .toLowerCase()
     .trim();
 let searchItems = [];
+let featuredItems = [];
 let results = [];
 let activeIndex = 0;
 
@@ -612,13 +613,33 @@ function collectSearchItems() {
     const element = document.querySelector(selector);
     add(title, type, keywords, () => element.click());
   }
+  function interactive(title, button, keywords) {
+    add(title, "Try it", keywords, () => {
+      button.scrollIntoView({ block: "center", behavior: "instant" });
+      button.focus({ preventScroll: true });
+      button.click();
+    });
+  }
+  section("Coding stats", "stats", "problems solved rating rank contests competitive programming");
   section("Selected projects", "work", "work portfolio");
+  const wardrobeClosed = document.querySelector(".wardrobe").hidden;
+  interactive(
+    wardrobeClosed ? "Dress the bunny" : "Close bunny wardrobe",
+    document.querySelector(wardrobeClosed ? ".wardrobe-open" : ".wardrobe-exit"),
+    "badge scarf wardrobe outfit",
+  );
+  interactive(turbine.title, turbine, "windmill turbine lights town");
+  interactive(boat.title, boat, "river boat ship");
+  section("Experience & activities", "experience", "community roles jobs volunteering mentoring campus");
   section("Résumé", "resume", "cv resume pdf");
   section(
     "Contact",
     "contact",
     "connect social links internship collaboration",
   );
+  interactive("Spin the photo wheel", document.querySelector(".photo-next"), "gallery carousel photos");
+  featuredItems = items.slice();
+
   link(
     "Monkeytype typing speed",
     ".typing-best",
@@ -626,20 +647,10 @@ function collectSearchItems() {
     "Profile",
   );
   section(
-    "Experience & activities",
-    "experience",
-    "community roles jobs volunteering extracurricular extra curricular mentoring campus",
-  );
-  section(
     "Education",
     "education",
     document.querySelector(".education").textContent +
       " school 10th 12th college hci",
-  );
-  section(
-    "Coding stats",
-    "stats",
-    "problems solved rating rank contests competitive programming",
   );
   section("About me", "about", "bio kanpur");
   section(
@@ -677,7 +688,8 @@ function collectSearchItems() {
   );
   for (const card of document.querySelectorAll("[data-project-card]")) {
     const title = card.querySelector(".flip-front h3").textContent.trim();
-    add(title, "Project", card.textContent + " project code", () => {
+    add(title, "Project", [...card.querySelectorAll(".project-stack li, .project-features li")]
+      .map((li) => li.textContent).join(" ") + " project code", () => {
       card.scrollIntoView({ block: "center" });
       if (!card.classList.contains("is-flipped"))
         card.querySelector(".flip-front .flip-toggle").click();
@@ -755,26 +767,6 @@ function collectSearchItems() {
       () => swatch.click(),
     );
   }
-  for (const button of document.querySelectorAll(
-    ".photo-controls button:not([hidden])",
-  )) {
-    add(
-      button.getAttribute("aria-label"),
-      "Action",
-      "gallery wheel carousel autoplay photos",
-      () => {
-        visit(document.querySelector("#gallery"));
-        button.click();
-      },
-    );
-  }
-  for (const shape of ["square", "triangle"]) {
-    const button = document.querySelector(".paper-shape." + shape);
-    add("Spin " + shape, "Action", "rotate shape animation", () => {
-      visit(button);
-      button.click();
-    });
-  }
   return items;
 }
 
@@ -795,16 +787,23 @@ function suggest() {
     const title = normalize(item.title);
     if (title === query) return 4;
     if (title.startsWith(query)) return 3;
-    if (title.includes(query)) return 2;
-    return words.every((word) => (title + " " + item.keywords).includes(word))
+    const tokens = (title + " " + item.keywords).split(/[\s,·/()]+/);
+    if (query.length >= 3 && title.includes(query)) return 2;
+    return words.every((word) =>
+      tokens.some((token) =>
+        /^css_?\d/.test(token) ? token === word : token.startsWith(word),
+      ),
+    )
       ? 1
       : 0;
   };
-  results = searchItems
-    .map((item) => ({ item, rank: score(item) }))
-    .filter((result) => result.rank > 0)
-    .sort((a, b) => b.rank - a.rank)
-    .map((result) => result.item);
+  results = query
+    ? searchItems
+        .map((item) => ({ item, rank: score(item) }))
+        .filter((result) => result.rank > 0)
+        .sort((a, b) => b.rank - a.rank)
+        .map((result) => result.item)
+    : featuredItems;
   caption.textContent = results.length
     ? query
       ? results.length + (results.length === 1 ? " match" : " matches")

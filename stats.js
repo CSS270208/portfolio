@@ -292,10 +292,14 @@
     } else if (saved.length === 1) {
       const old = times.find((item) => saved.includes(item.name));
       status.textContent = old.name + " unavailable · Saved " + old.time;
+    } else if (saved.length < times.length) {
+      status.textContent = saved.length + " profiles using saved data";
     } else {
-      const stamp = times[0].time;
+      const oldest = Math.min(
+        ...Object.values(profiles).map((profile) => Date.parse(profile.fetchedAt)),
+      );
       status.textContent =
-        (manual ? "Sync unavailable · " : "") + "Saved " + stamp;
+        (manual ? "Sync unavailable · " : "") + "Saved · Oldest " + date.format(oldest);
       if (manual && localFile)
         status.textContent += " · Start node server.mjs to sync";
     }
