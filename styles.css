@@ -340,19 +340,12 @@ a:focus-visible {
     transition: opacity .72s ease, transform 1.1s cubic-bezier(.19,.78,.25,1);
     transition-delay: var(--rise-delay, .08s);
   }
-  /* Establish the distant skyline while the badge assembles. */
-  .hero-hills :is(.ridge-far, .ridge-right, .ridge-middle) {
-    animation: skyline-in .85s var(--spring) both;
-  }
-  .hero-hills .ridge-middle { animation-delay: .12s; }
-  @keyframes skyline-in {
-    from { opacity: .35; transform: translateY(24px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
+  .hero-hills :is(.ridge-far, .ridge-right) { --rise-delay: .16s; }
+  .hero-hills .ridge-middle { --rise-delay: .28s; }
   .hero-hills .village { --rise-delay: .42s; }
   .mountain-left { --rise-delay: .54s; }
   .mountain-right { --rise-delay: .6s; }
-  .hero-hills.awaiting-badge :is(.day-sky, .night-sky, .village, span[data-parallax]:not(.ridge-far, .ridge-right, .ridge-middle)) {
+  .hero-hills.awaiting-badge :is(.day-sky, .night-sky, .village, span[data-parallax]) {
     opacity: 0;
     visibility: hidden;
     transform: translateY(clamp(32px, 4vw, 72px));
@@ -978,6 +971,14 @@ a:focus-visible {
 }
 .hero-copy > * {
   animation: rise-in 0.8s var(--spring) both;
+}
+/* Keep the name readable from first paint while it slides into place. */
+.hero-copy > h1 {
+  animation-name: name-rise;
+}
+@keyframes name-rise {
+  from { transform: translateY(20px); }
+  to { transform: translateY(0); }
 }
 .hero-copy > :nth-child(2) {
   animation-delay: 0.06s;

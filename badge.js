@@ -610,6 +610,8 @@ function drawDust(context, dot, x, y, size, px, py, blend, progress) {
       let color = 0;
       surface.fillStyle = colors[0];
       for (const dot of dots) {
+        // Samples are ordered by row. Skip the unrevealed rows during assembly.
+        if (entrance < 1 && dot.y + suspension >= entrance * 552) break;
         if (!dot.size) continue;
         if (dot.color !== color) {
           color = dot.color;
