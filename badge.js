@@ -1,3 +1,12 @@
+// Browser hints are coarse and optional. Missing values keep full quality.
+let lightRendering =
+  navigator.deviceMemory <= 2 ||
+  (navigator.hardwareConcurrency <= 2 && navigator.deviceMemory <= 4);
+
+function particleRatio(ratio) {
+  return lightRendering ? Math.min(2, Math.max(1.5, ratio)) : Math.max(2, Math.min(3, ratio));
+}
+
 function drawDust(context, dot, x, y, size, px, py, blend, progress) {
   if (progress < 1) {
     if (progress <= 0) return false;
@@ -452,9 +461,36 @@ function drawDust(context, dot, x, y, size, px, py, blend, progress) {
     if (visible && !document.hidden && !frame)
       frame = requestAnimationFrame(draw);
   }
+  // Ignore startup, short stalls and time spent in background tabs.
+  let samples = 0, slowFrames = 0, previousFrame = 0;
+  function sampleFrame(time) {
+    const interval = time - previousFrame;
+    previousFrame = time;
+    if (interval > 250 || paused || entrance < 1) {
+      samples = slowFrames = 0;
+      return;
+    }
+    if (interval > 40) slowFrames++;
+    if (++samples === 60) {
+      if (slowFrames >= 45) {
+        lightRendering = true;
+        refresh();
+      }
+      samples = slowFrames = 0;
+    }
+  }
+
   function draw(time) {
     frame = 0;
     if (!visible) return;
+    if (!lightRendering) sampleFrame(time);
+    // Cap idle motion only. Dragging, flipping and particle interactions stay responsive.
+    if (!paused && !drag && !pointer && !settling && !colourUntil &&
+        entrance === 1 && elapsed === null && twist === (back ? PI : 0) &&
+        time - last < (lightRendering ? 32 : 15)) {
+      requestDraw();
+      return;
+    }
     const dt = Math.min(0.035, (time - last) / 1000);
     // Keep the last sample pending while offscreen, even if the transition ends.
     if (colourUntil) {
@@ -598,7 +634,7 @@ function drawDust(context, dot, x, y, size, px, py, blend, progress) {
 
   let colourUntil = 0;
   function refresh() {
-    const ratio = Math.max(2, Math.min(3, devicePixelRatio));
+    const ratio = particleRatio(devicePixelRatio);
     const width = Math.round(canvas.clientWidth * ratio);
     const pixelHeight = Math.round(canvas.clientHeight * ratio);
     if (canvas.width !== width) canvas.width = width;
@@ -838,7 +874,7 @@ function drawDust(context, dot, x, y, size, px, py, blend, progress) {
   function resize() {
     if (!visible || !heading.offsetWidth) return;
     // Keep adjacent squares aligned to the backing pixels on small screens.
-    const ratio = Math.min(3, Math.max(2, Math.round(devicePixelRatio)));
+    const ratio = particleRatio(Math.round(devicePixelRatio));
     const spacing = parseFloat(getComputedStyle(heading).fontSize) / 44;
     const pitch = Math.round(Math.max(1.25, spacing) * ratio) / ratio;
     canvas.width = Math.round((heading.offsetWidth + 2 * padding) * ratio);

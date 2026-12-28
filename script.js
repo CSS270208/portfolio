@@ -20,6 +20,11 @@ for (const house of houseSwitches) {
   });
 }
 
+const landscape = document.querySelector(".hero-hills");
+new IntersectionObserver(([entry]) => {
+  landscape.classList.toggle("offscreen", !entry.isIntersecting);
+}, { rootMargin: "80px" }).observe(landscape);
+
 const boat = document.querySelector(".river-boat");
 const boatMotion = matchMedia("(prefers-reduced-motion: reduce)");
 let voyage;

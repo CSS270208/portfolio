@@ -356,6 +356,9 @@ a:focus-visible {
   pointer-events: none;
   color: var(--accent);
 }
+.hero-hills.offscreen * {
+  animation-play-state: paused;
+}
 .hero-hills {
   left: calc(50% - 50vw);
   bottom: calc(-1 * var(--horizon) - clamp(15px, 2vw, 32px));
