@@ -184,3 +184,4 @@ for (const canvas of document.querySelectorAll('.network-border')) {
 ## Verify
 
 Run node server.mjs and open http://127.0.0.1:4173/#education. Check 320, 390, 768 and 1280px widths, both modes, palette switches and scroll. Confirm the cards remain clickable, no horizontal overflow appears, motion pauses offscreen and reduced motion stays static. Run node --test tests/*.test.mjs and git diff --check.
+.
