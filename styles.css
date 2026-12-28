@@ -2674,6 +2674,16 @@ button.round-link:hover {
   .photo-wheel {
     clip-path: inset(-8% 0 -10.8% -9%);
   }
+  .photo-controls {
+    margin-top: 9%;
+    padding: 12px clamp(18px, 3vw, 24px) 0 0;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  .photo-gallery .photo-count,
+  .photo-gallery #drag-hint {
+    margin: 0;
+  }
 }
 .photo {
   position: absolute;
@@ -2719,30 +2729,25 @@ button.round-link:hover {
   font-size: 13px;
   white-space: nowrap;
 }
-#drag-hint span {
+#drag-hint span[aria-hidden] {
   font-size: 19px;
   color: var(--accent);
   margin-right: 4px;
 }
 @media (max-width: 414px) {
-  .photo-controls {
-    flex-wrap: wrap;
-  }
   #drag-hint {
     font-size: 12px;
   }
   .photo-gallery .photo-controls > div {
-    gap: 3px;
+    gap: 4px;
   }
   .photo-controls .photo-count {
-    margin-right: 0;
     font-size: 11px;
   }
 }
-@media (max-width: 364px) {
-  #drag-hint {
-    width: 100%;
-    margin: 0;
+@media (max-width: 390px) {
+  #drag-hint .drag-detail {
+    display: none;
   }
 }
 .photo-count {

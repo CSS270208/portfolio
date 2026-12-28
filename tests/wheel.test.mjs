@@ -38,3 +38,18 @@ test("dragging snaps to the nearest or next stop and respects direction", () => 
   assert.equal(photoStop(0, -0.2), -1);
   assert.equal(photoStop(2, 1.7), 4);
 });
+
+test("only the looping photo fades through the hidden arc in either direction", () => {
+  for (const direction of [1, -1]) {
+    const moving = direction === 1 ? 0 : 3;
+    const opacity = (t) => photoPose(moving, direction * t, 4).opacity;
+    assert.equal(opacity(0), 1);
+    assert.ok(opacity(0.07) > 0 && opacity(0.07) < 1);
+    assert.equal(opacity(0.5), 0);
+    assert.ok(opacity(0.93) > 0 && opacity(0.93) < 1);
+    assert.equal(opacity(1), 1);
+    for (let i = 0; i < 4; i++) {
+      if (i !== moving) assert.equal(photoPose(i, direction * 0.5, 4).opacity, 1);
+    }
+  }
+});

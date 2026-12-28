@@ -8,16 +8,20 @@ function photoPose(index, phase, count) {
   const slot = wrapPhoto(index - phase, count);
   const position = wrapPhoto(index - Math.round(phase), count);
   const spacing = 6;
+  let opacity = 1;
   let angle = slot * spacing;
   if (slot > count - 1) {
     // The departing print swings down, passes behind the offscreen axle
     // and returns above the stack. Speed up only around the far side.
     const t = count - slot;
+    // Fade near each visible edge, hiding the fast arc in either direction.
+    const fade = Math.min(1, Math.min(t, 1 - t) / 0.14);
+    opacity = 1 - fade * fade * (3 - 2 * fade);
     const u = Math.max(0, Math.min(1, (t - 0.38) / 0.24));
     const hiddenArc = 360 - spacing * (count - 1) - 110;
     angle = -110 * t - hiddenArc * u * u * (3 - 2 * u);
   }
-  return { position, transform: "rotate(" + angle + "deg)" };
+  return { position, opacity, transform: "rotate(" + angle + "deg)" };
 }
 
 function photoStop(start, delta) {
@@ -44,8 +48,9 @@ function setupPhotoWheel(gallery, reducedMotion) {
     phase = value;
     const selected = Math.round(phase);
     for (const [index, card] of photoCards.entries()) {
-      const { transform, position } = photoPose(index, phase, count);
+      const { transform, position, opacity } = photoPose(index, phase, count);
       card.style.transform = transform;
+      card.style.opacity = opacity;
       if (
         card.dataset.position !== String(position) ||
         !card.hasAttribute("aria-hidden")
@@ -82,7 +87,7 @@ function setupPhotoWheel(gallery, reducedMotion) {
     const distance = target - start;
     const duration = reducedMotion.matches
       ? 0
-      : 2350 * Math.sqrt(Math.abs(distance));
+      : 1400 * Math.sqrt(Math.abs(distance));
     const began = performance.now();
     function tick(now) {
       const t = duration
