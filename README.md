@@ -69,9 +69,9 @@ The résumé section uses a local WebP rendering of the original single-page PDF
 
 ## Village and clock tower
 
-The clock tower shows the visitor's local time and updates each minute while visible. The village uses Northern Hemisphere calendar seasons and illustrated weather that changes in ten-minute intervals. It does not use GPS or a forecast service.
+The clock tower shows the visitor's local time and updates each minute while visible. Press the backtick key and enter `time` to focus the clock tower.
 
-Open search and choose “Explore village weather”, or press the backtick key for the village console. Try `weather rain`, `weather storm`, `weather snow`, `weather clouds`, `weather clear` or `season autumn`. Use `weather auto` and `season auto` to restore automatic behavior. Overrides last until reload. Feeding the bunny and switching the turbine unlock extra scarf colours, saved locally when storage is available.
+The bunny wardrobe offers red, teal and gold scarves. Select × to remove the scarf.
 
 GitHub activity loads on opening its disclosure and summarizes up to five distinct daily activities from the latest 30 public events. The case studies use the parking repository's first floor map, a static rendering of the Reservio homepage and an excerpt from the Clang setup script. Source links are in the case studies.
 

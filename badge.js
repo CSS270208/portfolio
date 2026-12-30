@@ -424,33 +424,6 @@ function drawDust(context, dot, x, y, size, px, py, blend, progress) {
   const controls = document.querySelector(".wardrobe");
   const choices = [...controls.querySelectorAll("[data-scarf]")];
   let scarf = null;
-  // Discover scarves through the badge and the village. Keep the original four hit zones.
-  const prizes = [
-    ["berry", "#bd4ea6", action],
-    ["sky", "#4885eb", document.querySelector(".wind-turbine")],
-  ];
-  for (const [name, color, trigger] of prizes) {
-    const key = "portfolio-scarf-" + name;
-    function unlock() {
-      const item = document.createElement("button");
-      item.type = "button";
-      item.dataset.scarf = name;
-      item.style.setProperty("--scarf", color);
-      item.title = name + " scarf";
-      item.setAttribute("aria-label", item.title);
-      item.setAttribute("aria-pressed", "false");
-      item.onclick = () => chooseScarf(item);
-      controls.insertBefore(item, controls.querySelector(".wardrobe-exit"));
-    }
-    let earned = false;
-    try { earned = localStorage.getItem(key) === "1"; } catch {}
-    if (earned) unlock();
-    else trigger.addEventListener("click", () => {
-      unlock();
-      document.querySelector(".wardrobe-open").textContent = "Wardrobe ✦";
-      try { localStorage.setItem(key, "1"); } catch {}
-    }, {once:true});
-  }
   const fabric = choices
     .slice(0, 3)
     .map((choice) => getComputedStyle(choice).getPropertyValue("--scarf"));

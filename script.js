@@ -8,7 +8,7 @@ const resetPalette = picker.querySelector(".palette-reset");
 const themeColor = document.querySelector('meta[name="theme-color"]');
 
 const landscape = document.querySelector(".hero-hills");
-const previewVillage = setupVillage(landscape);
+setupVillage(landscape);
 const turbine = landscape.querySelector(".wind-turbine");
 const houseSwitches = document.querySelectorAll(".house-switch");
 for (const house of houseSwitches) {
@@ -639,19 +639,7 @@ function collectSearchItems() {
     "connect social links internship collaboration",
   );
   interactive("Spin the photo wheel", document.querySelector(".photo-next"), "gallery carousel photos");
-  add("Explore village weather", "Try it", "weather seasons", () => openConsole("weather "));
   featuredItems = items.slice();
-  for (const [kind, values] of Object.entries({
-    season: ["spring", "summer", "autumn", "winter", "auto"],
-    weather: ["clear", "clouds", "rain", "storm", "snow", "auto"],
-  })) {
-    for (const value of values) {
-      add(kind + " " + value, "Village", "village " + kind + "s " + value, () => {
-        previewVillage(kind, value === "auto" ? null : value);
-        landscape.scrollIntoView({block: "center"});
-      });
-    }
-  }
   add("time", "Village", "clock local time", () => {
     const tower = landscape.querySelector('[data-home="tower"]');
     tower.scrollIntoView({block: "center"});
@@ -831,8 +819,8 @@ function suggest() {
       : "Suggestions"
     : "No matches. Try “skills”, “email” or “theme”.";
   if (terminal) caption.textContent = results.length
-    ? "Village console · " + landscape.dataset.season + " / " + landscape.dataset.weather
-    : "Try season winter or weather rain";
+    ? "Village console"
+    : "Try time";
   suggestions.replaceChildren();
   searchInput.removeAttribute("aria-activedescendant");
   results.forEach(({ title, type }, index) => {
