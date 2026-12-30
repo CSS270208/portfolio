@@ -8,6 +8,7 @@ const resetPalette = picker.querySelector(".palette-reset");
 const themeColor = document.querySelector('meta[name="theme-color"]');
 
 const landscape = document.querySelector(".hero-hills");
+const previewVillage = setupVillage(landscape);
 const turbine = landscape.querySelector(".wind-turbine");
 const houseSwitches = document.querySelectorAll(".house-switch");
 for (const house of houseSwitches) {
@@ -638,7 +639,24 @@ function collectSearchItems() {
     "connect social links internship collaboration",
   );
   interactive("Spin the photo wheel", document.querySelector(".photo-next"), "gallery carousel photos");
+  add("Explore village weather", "Try it", "weather seasons", () => openConsole("weather "));
   featuredItems = items.slice();
+  for (const [kind, values] of Object.entries({
+    season: ["spring", "summer", "autumn", "winter", "auto"],
+    weather: ["clear", "clouds", "rain", "storm", "snow", "auto"],
+  })) {
+    for (const value of values) {
+      add(kind + " " + value, "Village", "village " + kind + "s " + value, () => {
+        previewVillage(kind, value === "auto" ? null : value);
+        landscape.scrollIntoView({block: "center"});
+      });
+    }
+  }
+  add("time", "Village", "clock local time", () => {
+    const tower = landscape.querySelector('[data-home="tower"]');
+    tower.scrollIntoView({block: "center"});
+    tower.focus({preventScroll: true});
+  });
 
   link(
     "Monkeytype typing speed",
@@ -781,7 +799,9 @@ function highlightResult(index) {
 }
 
 function suggest() {
-  const query = normalize(searchInput.value);
+  const terminal = searchInput.value.startsWith(">");
+  searchDialog.classList.toggle("terminal", terminal);
+  const query = normalize(searchInput.value.replace(/^>/, ""));
   const words = query.split(/\s+/);
   const score = (item) => {
     const title = normalize(item.title);
@@ -797,18 +817,22 @@ function suggest() {
       ? 1
       : 0;
   };
+  const commands = terminal ? searchItems.filter(item => item.type === "Village") : searchItems;
   results = query
-    ? searchItems
+    ? commands
         .map((item) => ({ item, rank: score(item) }))
         .filter((result) => result.rank > 0)
         .sort((a, b) => b.rank - a.rank)
         .map((result) => result.item)
-    : featuredItems;
+    : terminal ? commands : featuredItems;
   caption.textContent = results.length
     ? query
       ? results.length + (results.length === 1 ? " match" : " matches")
       : "Suggestions"
     : "No matches. Try “skills”, “email” or “theme”.";
+  if (terminal) caption.textContent = results.length
+    ? "Village console · " + landscape.dataset.season + " / " + landscape.dataset.weather
+    : "Try season winter or weather rain";
   suggestions.replaceChildren();
   searchInput.removeAttribute("aria-activedescendant");
   results.forEach(({ title, type }, index) => {
@@ -850,6 +874,11 @@ function openSearch() {
   suggest();
 }
 
+function openConsole(prefix = "") {
+  openSearch();
+  searchInput.value = ">" + prefix;
+  suggest();
+}
 searchInput.addEventListener("focus", openSearch);
 searchBar.querySelector(".search-field").addEventListener("click", openSearch);
 for (const event of ["pointerdown", "focusin"]) {
@@ -879,6 +908,11 @@ document.addEventListener("keydown", (event) => {
     event.target.matches?.("input, textarea, [contenteditable]")
   )
     return;
+  if (event.key === "`" && !event.metaKey && !event.ctrlKey && !event.altKey) {
+    event.preventDefault();
+    openConsole();
+    return;
+  }
   if (
     event.key === "/" ||
     ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k")
@@ -1092,4 +1126,48 @@ document.querySelector(".download-resume").addEventListener("click", () => {
   resumeFeedbackTimer = setTimeout(() => {
     resumeFeedback.textContent = "";
   }, 3500);
+});
+
+// Public activity is requested only when a visitor opens this section.
+const activity = document.querySelector("#github-activity");
+const activityStatus = activity.querySelector('[role="status"]');
+let loadingActivity = false;
+activity.addEventListener("toggle", async () => {
+  if (!activity.open || loadingActivity || activityStatus.querySelector("ul")) return;
+  loadingActivity = true;
+  activityStatus.textContent = "Loading public activity…";
+  try {
+    const response = await fetch("https://api.github.com/users/CSS270208/events/public?per_page=30", {
+      signal: AbortSignal.timeout(6500),
+      credentials: "omit",
+      referrerPolicy: "no-referrer",
+    });
+    if (!response.ok) throw new Error("GitHub unavailable");
+    const events = await response.json();
+    const actions = new Map([
+      ["PushEvent", "Pushed to"], ["PullRequestEvent", "Pull request activity in"],
+      ["IssuesEvent", "Issue activity in"], ["IssueCommentEvent", "Commented in"],
+      ["PullRequestReviewEvent", "Reviewed a pull request in"],
+    ]);
+    const list = document.createElement("ul");
+    const seen = new Set();
+    for (const event of events) {
+      const action = actions.get(event.type);
+      const repo = event.repo?.name;
+      if (!action || typeof repo !== "string" || !Number.isFinite(Date.parse(event.created_at))) continue;
+      const stamp = new Date(event.created_at).toLocaleDateString(undefined, {dateStyle: "medium"});
+      const text = stamp + " · " + action + " " + repo;
+      if (seen.has(text)) continue;
+      seen.add(text);
+      const row = document.createElement("li");
+      row.textContent = text;
+      list.append(row);
+      if (seen.size === 5) break;
+    }
+    activityStatus.replaceChildren(seen.size ? list : "No recent public contributions to show.");
+  } catch {
+    activityStatus.textContent = "Activity unavailable. View the full history on GitHub.";
+  } finally {
+    loadingActivity = false;
+  }
 });

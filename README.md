@@ -66,3 +66,13 @@ The combined solved number sums direct counts from LeetCode, CodeChef, Codeforce
 Institution logos are sourced from the public IIIT Nagpur website (linked Wikimedia image), Kendriya Vidyalaya OEF Kanpur website (KVS emblem), and International Centre English School website (cropped emblem from its official wordmark). They are used to identify the institutions in the education history.
 
 The résumé section uses a local WebP rendering of the original single-page PDF for its paper-stack artwork and zoomable preview. Regenerate `assets/resume-preview.webp` and update the document metadata when replacing the PDF. The original PDF remains available for selectable text and download.
+
+## Village and clock tower
+
+The clock tower shows the visitor's local time and updates each minute while visible. The village uses Northern Hemisphere calendar seasons and illustrated weather that changes in ten-minute intervals. It does not use GPS or a forecast service.
+
+Open search and choose “Explore village weather”, or press the backtick key for the village console. Try `weather rain`, `weather storm`, `weather snow`, `weather clouds`, `weather clear` or `season autumn`. Use `weather auto` and `season auto` to restore automatic behavior. Overrides last until reload. Feeding the bunny and switching the turbine unlock extra scarf colours, saved locally when storage is available.
+
+GitHub activity loads on opening its disclosure and summarizes up to five distinct daily activities from the latest 30 public events. The case studies use the parking repository's first floor map, a static rendering of the Reservio homepage and an excerpt from the Clang setup script. Source links are in the case studies.
+
+Run `node --test tests/*.mjs`. Check header rollover at midnight, menu/search at 355px, reduced motion, low-end rendering and the village power switch in both modes. Keep performance measurements local.

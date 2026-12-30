@@ -80,6 +80,7 @@
     <link rel="preload" href="assets/paper.webp" as="image" fetchpriority="high" />
     <script src="photo-wheel.js" defer></script>
     <script src="badge.js" defer></script>
+    <script src="village.js" defer></script>
     <script src="script.js" defer></script>
     <script src="profile-stats.js" defer></script>
     <script src="stats.js" defer></script>
@@ -89,7 +90,7 @@
     <header class="site-header">
       <div class="shell header-inner">
         <a class="brand" href="#top" aria-label="Chandra Shekhar Singhal, home"
-          ><span class="monogram">CSS<span>.</span></span
+          ><span class="monogram"><span class="logo-ink">CSS<span>.</span></span></span
           ><span class="brand-text">Chandra Shekhar<br />Singhal</span></a
         >
         <nav class="desktop-nav" aria-label="Main navigation">
@@ -430,6 +431,7 @@
           <svg class="night-sky" aria-hidden="true" viewBox="0 0 320 180" fill="#fff2c9">
             <path class="rising-moon" d="M180 32a40 40 0 1 0 20 68A42 42 0 0 1 180 32Z"/>
           </svg>
+          <div class="weather" aria-hidden="true"></div>
           <div class="village">
             <svg viewBox="0 0 600 150" fill="var(--roof)">
               <defs>
@@ -463,8 +465,9 @@
                 </g>
                 <g id="valley-pine">
                   <path d="M-1.6 0v-14h3.2V0Z"/>
-                  <path fill="var(--roof)" d="M0-44 9-23H6l7 15h-26l7-15h-3Z"/>
+                  <path fill="var(--pine, var(--roof))" d="M0-44 9-23H6l7 15h-26l7-15h-3Z"/>
                   <path fill="currentColor" opacity=".5" d="M0-44 9-23H6l7 15H0Z"/>
+                  <path class="frost" fill="#eff6ff" d="M0-44 5-32 1-34 -1-31 -5-32Z"/>
                 </g>
                 <clipPath id="road-cut"><path d="M190 64h220v39H190Z"/></clipPath>
               </defs>
@@ -503,7 +506,11 @@
                 <path d="M-4-65 13-96l17 31ZM0-40h26v4H0ZM9 0v-19h8V0Z"/>
                 <circle cx="13" cy="-52" r="9"/>
                 <circle class="village-light" cx="13" cy="-52" r="7"/>
-                <path stroke="var(--roof)" stroke-width="1.6" fill="none" d="M13-57v5l4 2"/>
+                <title>Clock tower lights</title>
+                <g stroke="#342a44" stroke-linecap="round">
+                  <path class="hour" stroke-width="1.7" d="M13-52v-3.3"/>
+                  <path class="minute" stroke-width="1.1" d="M13-52v-5.4"/>
+                </g>
               </g>
               <g class="house-switch" data-home="west" role="button" tabindex="0" aria-pressed="false" aria-label="West cottage lights" transform="translate(107 99) scale(0.85)"><use href="#cottage"/></g>
               <g class="house-switch" data-home="riverside" role="button" tabindex="0" aria-pressed="false" aria-label="West bridge cottage lights" transform="translate(174 105) scale(0.79)"><use href="#cottage"/></g>
@@ -631,6 +638,9 @@
               <svg style="left:97%; bottom:61%; width:7%" viewBox="-14 -44 28 44"><use href="#valley-pine"/></svg>
             </span>
             <span class="ridge-right-near" data-parallax="-0.028"></span>
+          </div>
+          <div class="night-motes" aria-hidden="true">
+            <i></i><i></i><i></i><i></i><i></i><i></i>
           </div>
         </div>
         <div class="hero-copy">
@@ -1022,6 +1032,11 @@
             </div>
           </article>
         </div>
+        <details class="field-notes" id="github-activity">
+          <summary>Recent GitHub activity</summary>
+          <div role="status"></div>
+          <a href="https://github.com/CSS270208?tab=overview">Full contribution history ↗</a>
+        </details>
       </section>
       <section
         class="work shell section-spacing editorial-section"
@@ -1349,6 +1364,36 @@
           role="group"
           aria-label="Choose a project"
         ></div>
+        <details class="field-notes" id="case-studies">
+          <summary>Project case studies</summary>
+          <article>
+            <img loading="lazy" src="assets/parking-floor.png" alt="Parking floor plan with single bays and larger two-by-three spaces" />
+            <div>
+              <h3>From floor maps to bookings</h3>
+              <p>Counting marked cells would turn a large bay into several spaces. My C++ program starts at an unvisited cell and follows its connected neighbours. Each group becomes one bookable space.</p>
+              <p>Across six floors, the scan identifies 229 spaces. A floor, type and sequence number give each space its own ID. The booking system uses that ID to track occupancy through checkout.</p>
+              <a href="https://github.com/CSS270208/Parking-System-Management/blob/HEAD/main.cpp">Read the allocation code ↗</a>
+            </div>
+          </article>
+          <article>
+            <img loading="lazy" src="assets/reservio-home.jpg" alt="Reservio restaurant discovery and table booking page" />
+            <div>
+              <h3>One booking, two views</h3>
+              <p>In Reservio, a diner starts with a neighbourhood or cuisine. Staff need the table request, date and time. I connected those two views through a shared MySQL record.</p>
+              <p>The browser sends the reservation to PHP. The admin dashboard reads bookings from the database, so staff can review the details without retyping them.</p>
+              <a href="https://github.com/CSS270208/AP-PROJECT/tree/HEAD/phpFiles">Explore the PHP handlers ↗</a>
+            </div>
+          </article>
+          <article>
+            <img loading="lazy" src="assets/clang-source.png" alt="Setup script checking the active macOS SDK and its include directory" />
+            <div>
+              <h3>Keeping a C++ contest template on macOS</h3>
+              <p>My contest template imports bits/stdc++.h, a GNU header missing from Apple Clang. The setup script asks xcrun for the active SDK and verifies the include directory before writing a compatibility header.</p>
+              <p>This keeps existing templates intact. Writing into the SDK requires administrator access and an SDK replacement can remove the header.</p>
+              <a href="https://github.com/CSS270208/all-header-setup-for-clang-compiler/blob/HEAD/setup_stdcpp.sh">Review the setup script ↗</a>
+            </div>
+          </article>
+        </details>
         <a
           class="outline-button all-work reveal"
           href="https://github.com/CSS270208?tab=repositories"

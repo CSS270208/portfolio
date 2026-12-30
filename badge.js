@@ -424,13 +424,40 @@ function drawDust(context, dot, x, y, size, px, py, blend, progress) {
   const controls = document.querySelector(".wardrobe");
   const choices = [...controls.querySelectorAll("[data-scarf]")];
   let scarf = null;
+  // Discover scarves through the badge and the village. Keep the original four hit zones.
+  const prizes = [
+    ["berry", "#bd4ea6", action],
+    ["sky", "#4885eb", document.querySelector(".wind-turbine")],
+  ];
+  for (const [name, color, trigger] of prizes) {
+    const key = "portfolio-scarf-" + name;
+    function unlock() {
+      const item = document.createElement("button");
+      item.type = "button";
+      item.dataset.scarf = name;
+      item.style.setProperty("--scarf", color);
+      item.title = name + " scarf";
+      item.setAttribute("aria-label", item.title);
+      item.setAttribute("aria-pressed", "false");
+      item.onclick = () => chooseScarf(item);
+      controls.insertBefore(item, controls.querySelector(".wardrobe-exit"));
+    }
+    let earned = false;
+    try { earned = localStorage.getItem(key) === "1"; } catch {}
+    if (earned) unlock();
+    else trigger.addEventListener("click", () => {
+      unlock();
+      document.querySelector(".wardrobe-open").textContent = "Wardrobe ✦";
+      try { localStorage.setItem(key, "1"); } catch {}
+    }, {once:true});
+  }
   const fabric = choices
     .slice(0, 3)
     .map((choice) => getComputedStyle(choice).getPropertyValue("--scarf"));
   function chooseScarf(choice) {
     scarf = choice;
-    colors[4] = fabric[choices.indexOf(choice)];
-    for (const item of choices)
+    colors[4] = choice.style.getPropertyValue("--scarf") || fabric[choices.indexOf(choice)];
+    for (const item of controls.querySelectorAll("[data-scarf]"))
       item.setAttribute("aria-pressed", String(item === choice));
     requestDraw();
   }
@@ -474,6 +501,7 @@ function drawDust(context, dot, x, y, size, px, py, blend, progress) {
     if (++samples === 60) {
       if (slowFrames >= 45) {
         lightRendering = true;
+        landscape.classList.add("simple-sky");
         refresh();
       }
       samples = slowFrames = 0;
@@ -651,7 +679,7 @@ function drawDust(context, dot, x, y, size, px, py, blend, progress) {
       "#ff851b",
       dark ? "#35652e" : "#b4e76a",
       dark ? "#ffae87" : "#ffb3a2",
-      scarf ? fabric[choices.indexOf(scarf)] : "",
+      scarf ? scarf.style.getPropertyValue("--scarf") || fabric[choices.indexOf(scarf)] : "",
       fabric[1],
       fabric[2],
       fabric[0],
@@ -1087,4 +1115,88 @@ function drawDust(context, dot, x, y, size, px, py, blend, progress) {
     });
     refresh();
   }
+})();
+
+// Replace the ink briefly with a travelling wave of the same letterforms.
+(() => {
+  const logo = document.querySelector(".monogram");
+  const ink = logo.querySelector(".logo-ink");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+
+  function scatter(event) {
+    if (lightRendering || navigator.connection?.saveData || reduced.matches ||
+        logo.querySelector("canvas") || !document.fonts.check('32px "Instrument Serif"')) return;
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    const style = getComputedStyle(logo);
+    const color = style.color;
+    const accent = getComputedStyle(ink.firstElementChild).color;
+    const width = logo.offsetWidth + 32;
+    const height = logo.offsetHeight + 32;
+    const ratio = 2;
+    canvas.width = width * ratio;
+    canvas.height = height * ratio;
+    canvas.style.width = width + "px";
+    canvas.style.height = height + "px";
+    canvas.setAttribute("aria-hidden", "true");
+    ctx.scale(ratio, ratio);
+    ctx.font = style.fontSize + " " + style.fontFamily;
+    ctx.letterSpacing = style.letterSpacing;
+    const metrics = ctx.measureText("CSS");
+    const baseline = height / 2 + metrics.actualBoundingBoxAscent / 2;
+    const bounds = logo.getBoundingClientRect();
+    const period = ink.firstElementChild.getBoundingClientRect().left - bounds.left + 16;
+    ctx.fillText("CSS", 16, baseline, period - 16);
+    ctx.fillText(".", period, baseline);
+    const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+    const dots = [];
+    const reverse = event.clientX > bounds.left + bounds.width / 2;
+    // Average a 3x3 block so even the hairline serifs contribute particles.
+    for (let y = 0; y + 2 < canvas.height; y += 3) {
+      for (let x = 0; x + 2 < canvas.width; x += 3) {
+        let coverage = 0;
+        for (let i = 0; i < 3; i++)
+          for (let j = 0; j < 3; j++)
+            coverage += pixels[((y + i) * canvas.width + x + j) * 4 + 3];
+        if (!coverage) continue;
+        const px = x / ratio, py = y / ratio;
+        const fraction = (px - 16) / bounds.width;
+        dots.push({
+          x: px, y: py, size: 1.46 * Math.sqrt(coverage / 2295),
+          delay: .36 * (reverse ? 1 - fraction : fraction) + Math.random() * .04,
+          dx: (Math.random() - .5) * 5,
+          dy: (Math.random() - .72) * 9,
+          accent: px >= period - 1,
+        });
+      }
+    }
+    logo.append(canvas);
+    const start = performance.now();
+    function draw(now) {
+      const t = Math.max(0, (now - start) / 1150);
+      if (t >= 1 || reduced.matches || document.hidden || lightRendering) {
+        canvas.remove();
+        ink.style.removeProperty("opacity");
+        return;
+      }
+      const blend = Math.min(1, t * 10, (1 - t) * 10);
+      ink.style.opacity = 1 - blend;
+      ctx.clearRect(0, 0, width, height);
+      ctx.globalAlpha = blend;
+      for (const dot of dots) {
+        const phase = Math.min(1, Math.max(0, (t - dot.delay) / .6));
+        const lift = Math.sin(Math.PI * phase) ** 2;
+        const curl = Math.sin(phase * Math.PI * 2) * lift * (reverse ? -2 : 2);
+        ctx.fillStyle = dot.accent || lift > .5 ? accent : color;
+        ctx.fillRect(dot.x + dot.dx * lift + curl, dot.y + dot.dy * lift, dot.size, dot.size);
+      }
+      requestAnimationFrame(draw);
+    }
+    draw(start);
+  }
+  logo.addEventListener("pointerenter", scatter);
+  logo.parentElement.addEventListener("focus", event => {
+    if (logo.parentElement.matches(":focus-visible")) scatter(event);
+  });
 })();

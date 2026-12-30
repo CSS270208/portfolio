@@ -49,6 +49,7 @@ if (process.argv.includes("--snapshot")) {
           "/assets/Chandra-Shekhar-Singhal-Resume.pdf",
           "/styles.css",
           "/photo-wheel.js",
+          "/village.js",
           "/script.js",
           "/badge.js",
           "/profile-stats.js",
