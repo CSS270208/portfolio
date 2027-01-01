@@ -590,7 +590,13 @@ a:focus-visible {
     to { transform: translate(6px, -22px); opacity: 0; }
   }
 }
-.valley-car { transform: translateX(242px); --car-color: var(--ink); }
+.valley-car {
+  transform: translateX(242px);
+  --car-color: var(--ink);
+  /* Cars run on their own power. Keep the day/night lighting. */
+  --outage-window: initial;
+  --outage-filter: initial;
+}
 .second-car { transform: translateX(258px); --car-color: var(--stamp); }
 @media (prefers-reduced-motion: no-preference) {
   .valley-car { animation: valley-crossing 9s -2s linear reverse infinite; }
